@@ -1,0 +1,6 @@
+{
+  "name": "JUTT BROTHERS",
+  "description": "Premium Men's Unstitched Fabric & Luxury Textile Collection offering Pure Boski, Egyptian Cotton, Wash & Wear, Karandi, Khaddar, and Latha.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

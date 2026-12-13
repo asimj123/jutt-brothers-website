@@ -1,0 +1,2505 @@
+# ULTIMATE MASTER PROMPT: NEXT-GENERATION SMART FAST FOOD RESTAURANT ECOSYSTEM
+
+## COMPLETE RESTAURANT WEBSITE + ONLINE ORDERING + POS + SUPER ADMIN CONTROL CENTER + KITCHEN MANAGEMENT + LIVE TABLE MANAGEMENT + CUSTOMER LOYALTY + ADVANCED ANALYTICS
+
+---
+
+# 1. PROJECT OVERVIEW AND MAIN OBJECTIVE
+
+Build a complete, premium, modern, futuristic, fully functional, full-stack Fast Food Restaurant Management and Online Ordering Ecosystem.
+
+This must be a commercial-grade restaurant management platform, not simply a frontend template, static website, UI prototype, or collection of decorative dashboard cards.
+
+The platform must combine:
+
+1. Premium customer-facing restaurant website.
+2. Online food ordering system.
+3. Complete shopping cart and checkout.
+4. Restaurant POS and cashier system.
+5. Live order management.
+6. Kitchen Display System (KDS).
+7. Interactive restaurant floor plan.
+8. Live table management.
+9. Table reservation and waiting list system.
+10. Delivery management.
+11. Customer accounts and profiles.
+12. Customer loyalty and rewards.
+13. Daily check-in and gamification.
+14. Promotions and discount management.
+15. Inventory and stock management.
+16. Staff and employee management.
+17. Customer reviews and feedback.
+18. Advanced analytics and financial reporting.
+19. Complete Super Admin Control Center.
+20. Individual staff dashboards.
+21. Website customization and content management.
+22. User activity and history monitoring.
+23. Security and permission management.
+24. Backup and recovery.
+25. Multi-branch expansion support.
+26. System health and technical monitoring.
+
+The restaurant should support:
+
+- Dine-in.
+- Takeaway.
+- Pickup.
+- Home delivery.
+- QR-code table ordering.
+- Scheduled orders.
+- Walk-in orders.
+- Reservations.
+
+### Restaurant menu
+
+Include a wide variety of food:
+
+- Pizza: Margherita, Pepperoni, BBQ Chicken, Fajita, etc.
+- Burgers: Beef, Chicken, Zinger, Cheese, Double Patty, etc.
+- Shawarma and wraps.
+- Kebabs and grilled food.
+- Fried chicken and wings.
+- Fries and loaded fries.
+- Sandwiches and rolls.
+- Pasta and noodles.
+- Broast and crispy chicken.
+- Nuggets and chicken strips.
+- Hot dogs.
+- Rice meals.
+- Desserts, cakes and ice cream.
+- Cold drinks, shakes, juices and beverages.
+- Family deals, combo meals and party platters.
+
+The system must have one centralized backend and database, with every module connected and synchronized.
+
+**Core requirement:** Every page, button, form, filter, dashboard, chart, action, setting, and management operation must perform its actual intended function.
+
+Do not create fake functionality.
+
+---
+
+# 2. COMPLETE VISUAL IDENTITY — LUXURY ORANGE EXPERIENCE
+
+Transform the entire platform into an extraordinary premium fast-food brand experience.
+
+The website should feel luxurious, energetic, modern, cinematic, interactive and appetizing.
+
+Avoid the appearance of ordinary restaurant templates.
+
+## 2.1 Color palette
+
+Use a carefully balanced luxury orange theme:
+
+- Premium burnt orange.
+- Vibrant orange.
+- Deep amber.
+- Golden yellow.
+- Cream white.
+- Warm ivory.
+- Charcoal black.
+- Soft grey.
+- Pure white where appropriate.
+
+Use:
+
+- Orange-to-amber gradient buttons.
+- Premium glassmorphism cards.
+- Warm glowing borders.
+- Orange neon highlights.
+- Floating orange decorative elements.
+- Golden lighting effects.
+- Subtle shadows.
+- Translucent glass panels.
+- Soft gradient backgrounds.
+- Elegant dark and light surfaces.
+
+The website must not become excessively dark or overly colorful.
+
+## 2.2 Glassmorphism
+
+Implement premium glass effects throughout the interface:
+
+- Background blur.
+- Translucent cards.
+- Frosted-glass panels.
+- Soft borders.
+- Subtle reflections.
+- Layered depth.
+- Floating panels.
+- Beautiful modal backgrounds.
+
+## 2.3 Typography and components
+
+Use modern premium typography, consistent spacing, rounded corners, elegant buttons, beautiful icons and professional visual hierarchy.
+
+Create a reusable design system for:
+
+- Buttons.
+- Cards.
+- Forms.
+- Navigation.
+- Modals.
+- Drawers.
+- Tables.
+- Badges.
+- Notifications.
+- Dashboard widgets.
+- Charts.
+- Loading states.
+- Empty states.
+
+## 2.4 Light and dark themes
+
+Provide a fully functional theme toggle.
+
+Support:
+
+- Luxury light theme.
+- Premium dark theme.
+- Consistent colors across all pages.
+- Saved user theme preference.
+- Proper contrast and readability.
+
+## 2.5 Advanced animations
+
+Create an engaging animated experience throughout the website.
+
+Implement:
+
+1. Floating food illustrations.
+2. Animated pizza slices.
+3. Flying burger illustrations.
+4. Flying fries illustrations.
+5. Floating orange particles.
+6. Subtle glowing background effects.
+7. Animated gradient backgrounds.
+8. Smooth scrolling animations.
+9. 3D food card hover effects.
+10. Product image zoom and rotation.
+11. Magnetic-style buttons.
+12. Animated shopping cart.
+13. Flying food item animation when adding a product to the cart.
+14. Smooth page transitions.
+15. Animated loading screens.
+16. Beautiful animated counters.
+17. Glass panels with moving light reflections.
+18. Floating notification bubbles.
+19. Animated order progress timelines.
+20. Smooth modal and drawer transitions.
+21. Interactive restaurant floor maps.
+22. Animated category carousels.
+23. Floating quick-cart button.
+24. Animated success screens.
+25. Interactive loyalty rewards.
+26. Daily check-in celebrations.
+27. Reward unlock animations.
+28. Confetti for successful milestones.
+29. Animated dashboard charts.
+30. Live status transitions.
+
+Animations should be smooth, optimized, responsive and accessible.
+
+Respect reduced-motion preferences and avoid excessive animation on mobile devices.
+
+## 2.6 Cinematic homepage hero
+
+Create a premium cinematic hero section featuring:
+
+- Large realistic burger or pizza photography.
+- Floating food elements.
+- Orange glowing background.
+- Animated headline.
+- Premium CTA buttons.
+- Rotating promotional badge.
+- Animated food categories.
+- Special deal countdown.
+- Live restaurant status.
+- Subtle parallax movement.
+- Depth and lighting effects.
+
+Make the first impression extraordinary.
+
+---
+
+# 3. CUSTOMER-FACING WEBSITE
+
+Build a complete customer website with individual functional pages.
+
+## 3.1 Homepage
+
+Include:
+
+1. Premium animated hero section.
+2. High-quality food photography.
+3. Main heading such as "Fresh Food. Fast Delivery. Unforgettable Taste."
+4. Restaurant introduction.
+5. Order Now button.
+6. Explore Menu button.
+7. Today's special offers.
+8. Best-selling food items.
+9. Popular categories.
+10. Exclusive combo deals.
+11. Customer reviews.
+12. Why Choose Us section.
+13. Live restaurant status.
+14. Current estimated preparation time.
+15. Opening and closing hours.
+16. Restaurant location.
+17. Contact information.
+18. Newsletter subscription.
+19. Loyalty program promotion.
+20. Footer with useful links and social media.
+
+Display restaurant status dynamically:
+
+- Open Now.
+- Closed.
+- Currently Busy.
+- Peak Hours.
+- Low Waiting Time.
+
+Calculate estimated waiting times using actual kitchen workload and order data.
+
+## 3.2 Complete food menu
+
+Create a premium menu experience with these categories:
+
+- Pizza.
+- Burgers.
+- Chicken.
+- Shawarma.
+- Kebabs.
+- BBQ.
+- Fries.
+- Sandwiches.
+- Pasta.
+- Snacks.
+- Desserts.
+- Drinks.
+- Combos.
+- Family Meals.
+
+### Menu functionality
+
+- Category filters.
+- Search food items.
+- Price filters.
+- Vegetarian filters.
+- Spicy food filters.
+- Popular items.
+- Best sellers.
+- New arrivals.
+- Special offers.
+- Recommended items.
+- Sorting by price.
+- Sorting by popularity.
+- Availability status.
+- Dynamic category navigation.
+
+Every product card must show:
+
+- Realistic food image.
+- Product name.
+- Short description.
+- Price.
+- Discounted price.
+- Customer rating.
+- Preparation time.
+- Available or Sold Out status.
+- Add to Cart.
+- Customize.
+- Favorite.
+
+Use realistic, authentic food photography. Never use unrelated or broken images.
+
+## 3.3 Product details and customization
+
+When a customer clicks a food item, open a beautiful product detail page or modal.
+
+Display:
+
+- Large food image.
+- Product name.
+- Full description.
+- Ingredients.
+- Allergens.
+- Nutritional information where available.
+- Price.
+- Portion size.
+- Preparation time.
+- Customer reviews.
+- Quantity selector.
+
+### Pizza customization
+
+- Small, Medium, Large.
+- Thin crust and Thick crust.
+- Extra cheese.
+- Extra toppings.
+- Chicken and Beef toppings.
+- Extra sauce.
+- Remove ingredients.
+
+### Burger customization
+
+- Single or Double Patty.
+- Cheese options.
+- Extra sauce.
+- Extra lettuce.
+- Remove onions.
+- Meal upgrade.
+- Add fries and drink.
+
+Allow customization for other products as configured by the administrator.
+
+Automatically recalculate prices when options change.
+
+## 3.4 Shopping cart
+
+Build a fully functional animated shopping cart.
+
+Features:
+
+- Add items.
+- Remove items.
+- Increase quantity.
+- Decrease quantity.
+- Edit customization.
+- Display individual item prices.
+- Calculate subtotal.
+- Calculate tax.
+- Apply discount codes.
+- Calculate delivery fees.
+- Calculate service charges.
+- Display final total.
+- Recommend add-ons.
+- Save cart.
+- Empty cart.
+- Continue shopping.
+
+Create a beautiful animated cart drawer.
+
+Show a flying food animation when a product is added.
+
+Support persistent carts for logged-in users.
+
+## 3.5 Multi-step checkout
+
+Allow customers to select:
+
+1. Dine-in.
+2. Takeaway.
+3. Pickup.
+4. Home delivery.
+
+Collect:
+
+- Customer name.
+- Phone number.
+- Email.
+- Delivery address when applicable.
+- Special instructions.
+- Preferred delivery time.
+- Preferred pickup time.
+- Table number for dine-in where applicable.
+
+Payment methods:
+
+- Cash on delivery.
+- Cash at counter.
+- Online card payment.
+- Digital wallet integration.
+- Other configurable payment methods.
+
+Display the complete order summary before confirmation.
+
+Generate a unique order number after successful order creation.
+
+Never mark an order as paid until payment has actually been confirmed by the payment provider or authorized payment process.
+
+## 3.6 Live order tracking
+
+Create an impressive real-time order tracking experience.
+
+Display a visual timeline:
+
+1. Order Placed.
+2. Order Confirmed.
+3. Kitchen Preparing.
+4. Cooking / Assembly.
+5. Quality Check.
+6. Ready for Pickup / Out for Delivery.
+7. Delivered / Served.
+
+Display:
+
+- Order number.
+- Food items.
+- Order total.
+- Order placement time.
+- Current status.
+- Estimated preparation time.
+- Estimated delivery time.
+- Remaining waiting time.
+- Delivery person details when applicable.
+- Live notifications.
+
+Example:
+
+"Your order is being prepared!"
+
+"Estimated preparation time: 18 minutes."
+
+Update estimated time using actual kitchen progress and workload.
+
+Use Socket.IO or an equivalent real-time system.
+
+Never generate random waiting times or fake status updates.
+
+## 3.7 Additional customer pages
+
+Create complete pages for:
+
+- Home.
+- Menu.
+- Categories.
+- Product Details.
+- Offers & Deals.
+- Shopping Cart.
+- Checkout.
+- Order Tracking.
+- Table Reservations.
+- Loyalty & Rewards.
+- My Profile.
+- My Orders.
+- Favorites.
+- About Us.
+- Contact Us.
+- Customer Reviews.
+- FAQs.
+- Privacy Policy.
+- Terms & Conditions.
+
+Every page must have working navigation.
+
+---
+
+# 4. CUSTOMER ACCOUNTS AND PERSONAL DASHBOARD
+
+Create a complete customer account system.
+
+Support:
+
+- Email and password registration.
+- Phone number with OTP where configured.
+- Google authentication where configured.
+- Guest checkout.
+
+## Customer profile
+
+Display:
+
+- Profile picture.
+- Full name.
+- Email.
+- Phone number.
+- Saved addresses.
+- Order history.
+- Favorite food.
+- Loyalty points.
+- Rewards.
+- Available coupons.
+- Membership level.
+- Account settings.
+
+Allow customers to:
+
+- Edit profiles.
+- Change passwords.
+- Save multiple addresses.
+- Reorder previous meals.
+- Track active orders.
+- Save favorite products.
+- Review completed orders.
+- Manage notifications.
+
+## Customer dashboard
+
+Create a beautiful personal dashboard with:
+
+- Personalized welcome message.
+- Current active order.
+- Order tracking.
+- Recent orders.
+- Favorites.
+- Available rewards.
+- Loyalty points.
+- Daily check-in.
+- Exclusive offers.
+- Membership progress.
+- Saved addresses.
+- Notifications.
+- Recently viewed products.
+- One-click reorder.
+
+---
+
+# 5. RESTAURANT TABLE MANAGEMENT AND INTERACTIVE FLOOR PLAN
+
+Build a complete visual restaurant floor management system.
+
+This is one of the most important modules.
+
+Create an interactive floor plan showing every restaurant table.
+
+Every table must display:
+
+- Table number.
+- Seating capacity.
+- Current status.
+- Current order.
+- Customer information where authorized.
+- Reservation time.
+- Occupancy duration.
+- Bill status.
+- Assigned waiter.
+
+## Table status colors
+
+- Green: Available.
+- Red: Occupied.
+- Orange: Reserved.
+- Yellow: Waiting for cleaning.
+- Blue: Order placed.
+- Purple: Payment pending.
+- Grey: Out of service.
+
+## Table management
+
+Allow authorized administrators to:
+
+- Add new tables.
+- Edit tables.
+- Delete tables.
+- Change table numbers.
+- Change seating capacity.
+- Change table shapes.
+- Change table sizes.
+- Move tables on the floor plan.
+- Create multiple floors.
+- Create indoor and outdoor areas.
+- Merge tables.
+- Split tables.
+- Assign waiters.
+- Transfer orders between tables.
+- Mark tables occupied.
+- Mark tables available.
+- Mark tables for cleaning.
+- Track occupancy duration.
+- View table order history.
+- Manage reservations.
+- Manage waiting lists.
+
+Include grid and floor-plan views.
+
+Create a drag-and-drop visual floor editor.
+
+Clicking any table must open its detailed information panel.
+
+## Live restaurant occupancy
+
+Display:
+
+- Total tables.
+- Available tables.
+- Occupied tables.
+- Reserved tables.
+- Cleaning tables.
+- Occupancy percentage.
+- Average table turnover time.
+- Current waiting list.
+
+Calculate every statistic from actual database records.
+
+---
+
+# 6. QR CODE ORDERING AND TABLE SERVICE
+
+Give every restaurant table a unique QR code.
+
+Customers scan it to:
+
+- View the restaurant menu.
+- Place orders.
+- Customize food.
+- Add additional items.
+- Request assistance.
+- Request water.
+- Request extra cutlery.
+- Request the bill.
+- Request table cleaning.
+- Track orders.
+
+Automatically associate the order with the correct table.
+
+Allow customers to request:
+
+- Waiter.
+- Water.
+- Extra cutlery.
+- Bill.
+- Table cleaning.
+- General assistance.
+
+Show requests immediately in the relevant waiter dashboard.
+
+---
+
+# 7. SMART RESTAURANT RUSH AND PEAK-TIME MONITORING
+
+Build an intelligent restaurant traffic monitoring system.
+
+Administrators must see exactly how busy the restaurant is.
+
+## Restaurant activity statuses
+
+- Quiet Hours.
+- Normal Activity.
+- Getting Busy.
+- Peak Hours.
+- Extremely Busy.
+- Kitchen Overloaded.
+
+## Live monitoring
+
+Display:
+
+- Active orders.
+- Pending orders.
+- Kitchen workload.
+- Occupied tables.
+- Incoming delivery orders.
+- Average preparation time.
+- Current estimated waiting time.
+- Orders per 15 minutes.
+- Orders per hour.
+- Current customer traffic.
+
+## Smart waiting-time calculation
+
+Calculate estimated preparation time using:
+
+- Food item preparation time.
+- Number of items.
+- Current kitchen queue.
+- Available kitchen staff.
+- Kitchen station workload.
+- Active orders.
+- Order complexity.
+- Historical preparation times.
+- Current rush-hour conditions.
+
+Illustrative examples:
+
+- Normal period: 15–20 minutes.
+- Busy period: 25–35 minutes.
+- Peak period: 40–50 minutes.
+
+These are not fixed values. Calculate realistic estimates from actual restaurant data.
+
+## Administrator controls
+
+Allow administrators to:
+
+- Manually adjust preparation times.
+- Pause incoming online orders.
+- Increase waiting-time estimates.
+- Limit orders per time slot.
+- Temporarily disable delivery.
+- Disable specific menu items.
+- Set maximum kitchen capacity.
+- Configure peak-hour schedules.
+- Configure busy-hour thresholds.
+- Set maximum simultaneous orders.
+- Enable automatic order throttling.
+- Activate emergency order pause.
+
+Display visible warnings when the restaurant is overloaded.
+
+---
+
+# 8. COMPLETE SUPER ADMIN CONTROL CENTER
+
+Create a completely separate, secure Super Admin Control Center.
+
+This is the central control room of the entire restaurant platform.
+
+The Super Admin must have complete control over:
+
+- Customers.
+- Users.
+- Employees.
+- Orders.
+- Products.
+- Categories.
+- Tables.
+- Reservations.
+- Kitchen operations.
+- Delivery operations.
+- Inventory.
+- Promotions.
+- Payments.
+- Refunds.
+- Loyalty.
+- Reviews.
+- Website content.
+- Restaurant settings.
+- Staff permissions.
+- Analytics.
+- Security.
+- Integrations.
+- System health.
+- Backups.
+- Activity history.
+
+No normal customer or unauthorized staff member should be able to access this panel.
+
+## 8.1 Admin access and password protection
+
+Create a dedicated Admin Panel entry in the website navigation or designated admin access location.
+
+When someone clicks the Admin Panel:
+
+- Check whether the person is authenticated.
+- If not authenticated, display a beautiful, secure administrator login page.
+- Require an administrator username/email and password.
+- Verify credentials securely on the backend.
+- Grant access only when the account is authorized.
+- Redirect unauthorized users away from protected pages.
+- Keep authenticated sessions active according to configured security policies.
+
+The admin login page should contain:
+
+- Administrator email or username.
+- Password.
+- Show/hide password.
+- Remember me.
+- Forgot password.
+- Login button.
+- Two-factor authentication when configured.
+
+### Section-level password protection
+
+Protect sensitive sections individually.
+
+When someone opens a restricted admin section, verify their permissions.
+
+For sensitive operations or sections, request password re-authentication or additional confirmation where appropriate.
+
+Examples:
+
+- Customer Management.
+- Financial Reports.
+- Staff Management.
+- System Settings.
+- Payment Gateway Settings.
+- Security Center.
+- Backup and Recovery.
+
+Examples of sensitive actions requiring additional verification:
+
+- Deleting a customer account.
+- Issuing a refund.
+- Changing administrator permissions.
+- Changing payment gateway settings.
+- Deleting historical records.
+- Transferring ownership.
+- Restoring a backup.
+
+Do not request the password unnecessarily for every ordinary navigation click once an authorized administrator has authenticated.
+
+Enforce permissions on the backend, not merely by hiding frontend buttons.
+
+## 8.2 Advanced authentication security
+
+Implement:
+
+- Password hashing.
+- Two-factor authentication.
+- Login attempt limits.
+- Account lockout protection.
+- Session expiration.
+- Secure logout.
+- Login history.
+- Device and session management.
+- Password reset workflow.
+- Suspicious login alerts.
+- Role-based authorization.
+
+## 8.3 Admin sidebar navigation
+
+Create a premium sidebar containing:
+
+1. Overview.
+2. Live Orders.
+3. Order History.
+4. Customers.
+5. User Activity.
+6. Staff.
+7. Roles & Permissions.
+8. Food Menu.
+9. Categories.
+10. Product Inventory.
+11. Restaurant Tables.
+12. Floor Plan.
+13. Reservations.
+14. Waiting List.
+15. Kitchen Management.
+16. Delivery Management.
+17. Offers & Discounts.
+18. Loyalty Program.
+19. Payments & Transactions.
+20. Refunds.
+21. Reviews & Feedback.
+22. Marketing.
+23. Analytics.
+24. Financial Reports.
+25. Restaurant Settings.
+26. Website Customization.
+27. Notification Settings.
+28. Security Center.
+29. Audit Logs.
+30. Backup & Recovery.
+31. Integrations.
+32. System Health.
+
+Every sidebar item must open its own complete functional management page.
+
+Do not make every sidebar item open the same dashboard.
+
+## 8.4 Admin dashboard overview
+
+Display:
+
+- Total revenue.
+- Today's revenue.
+- Revenue this week.
+- Revenue this month.
+- Total orders.
+- Active orders.
+- Pending orders.
+- Completed orders.
+- Cancelled orders.
+- Total registered users.
+- Active users.
+- New users today.
+- Total staff.
+- Available tables.
+- Occupied tables.
+- Current restaurant traffic.
+- Average preparation time.
+- Average order value.
+- Current kitchen workload.
+- Total customers.
+- Current restaurant occupancy.
+
+## 8.5 Interactive analytics charts
+
+Include:
+
+- Hourly sales.
+- Daily revenue.
+- Weekly revenue.
+- Monthly revenue.
+- Best-selling products.
+- Category-wise sales.
+- Peak restaurant hours.
+- Order channel distribution.
+- Payment method distribution.
+
+Date filters:
+
+- Today.
+- Yesterday.
+- Last 7 days.
+- Last 30 days.
+- Custom date range.
+
+All statistics must come from actual database records.
+
+## 8.6 Customizable dashboard widgets
+
+Allow authorized administrators to:
+
+- Add widgets.
+- Remove widgets.
+- Rearrange widgets.
+- Resize widgets.
+- Hide unnecessary widgets.
+- Save dashboard layouts.
+
+Maintain a personalized dashboard layout for each administrator.
+
+---
+
+# 9. COMPLETE CUSTOMER MANAGEMENT AND USER CONTROL
+
+Create an advanced customer management system.
+
+Display every registered customer in a searchable and filterable table.
+
+## Customer list
+
+Show:
+
+- Customer ID.
+- Profile picture.
+- Full name.
+- Email.
+- Phone number.
+- Registration date.
+- Last login.
+- Total orders.
+- Total spending.
+- Loyalty points.
+- Membership level.
+- Account status.
+- Last activity.
+
+## Customer statuses
+
+- Active.
+- Inactive.
+- Suspended.
+- Blocked.
+- Pending Verification.
+- Deleted / Archived.
+
+## Administrator actions
+
+Allow authorized administrators to:
+
+- View customer profile.
+- Edit customer details.
+- Update account status.
+- Suspend accounts.
+- Reactivate accounts.
+- Block suspicious accounts.
+- Initiate secure password reset.
+- View order history.
+- View payment history.
+- View loyalty transactions.
+- View customer reviews.
+- View saved addresses.
+- View support requests.
+- Add internal administrative notes.
+- Export customer records.
+- Delete or anonymize accounts according to retention policies.
+
+## Complete customer detail page
+
+Display:
+
+- Personal information.
+- Registration history.
+- Recent activity.
+- Recent orders.
+- Lifetime spending.
+- Favorite products.
+- Average order value.
+- Loyalty history.
+- Coupon usage.
+- Complaints.
+- Refund history.
+- Login sessions.
+- Account status.
+
+Create a chronological customer activity timeline.
+
+---
+
+# 10. USER ACTIVITY AND RECENT HISTORY CENTER
+
+Create a centralized Recent Activity and History Center.
+
+Record important activities throughout the platform.
+
+Examples:
+
+- Customer registered.
+- Customer logged in.
+- Customer placed an order.
+- Customer cancelled an order.
+- Admin updated product price.
+- Admin changed product availability.
+- Staff updated an order.
+- Kitchen marked an order ready.
+- Table became occupied.
+- Reservation was created.
+- Coupon was redeemed.
+- Payment was completed.
+- Refund was issued.
+- Inventory was updated.
+- Administrator changed permissions.
+- Staff account was created.
+- Website settings were updated.
+- Customer account was suspended.
+- Backup was created.
+
+## Activity filters
+
+Allow filtering by:
+
+- Date.
+- User.
+- Staff member.
+- Administrator.
+- Action type.
+- Module.
+- Order ID.
+- Customer ID.
+
+Show:
+
+- Activity description.
+- Person who performed the action.
+- Date and time.
+- Related record.
+- Previous and new values where applicable.
+- Source or session details where appropriate.
+
+Maintain tamper-resistant audit logs for important administrative actions.
+
+Allow authorized administrators to export activity reports.
+
+---
+
+# 11. COMPLETE WEBSITE CUSTOMIZATION AND CMS
+
+Create a powerful website customization section.
+
+The administrator must be able to manage the customer-facing website without editing code.
+
+## Homepage customization
+
+Allow editing:
+
+- Hero heading.
+- Hero subtitle.
+- Background image.
+- Food images.
+- CTA button text.
+- CTA links.
+- Promotional banners.
+- Featured categories.
+- Featured products.
+- Customer testimonials.
+- Homepage sections.
+- Section visibility.
+- Section ordering.
+
+## Branding customization
+
+Allow editing:
+
+- Restaurant logo.
+- Favicon.
+- Brand colors.
+- Font selection.
+- Button styles.
+- Background theme.
+- Light/dark mode.
+- Header design.
+- Footer design.
+
+## Navigation customization
+
+Allow administrators to:
+
+- Add navigation items.
+- Remove navigation items.
+- Reorder links.
+- Edit page names.
+- Set navigation visibility.
+
+## Content management
+
+Allow editing:
+
+- About Us.
+- Contact Us.
+- FAQs.
+- Terms & Conditions.
+- Privacy Policy.
+- Restaurant information.
+
+## Live preview and publishing
+
+Implement:
+
+- Live website preview.
+- Draft mode.
+- Preview mode.
+- Publish functionality.
+- Save changes.
+- Rollback to a previous published version where supported.
+
+Changes must be reflected on the customer website after publishing.
+
+---
+
+# 12. ADVANCED FOOD AND PRODUCT MANAGEMENT
+
+Give administrators complete control over the restaurant menu.
+
+## Product operations
+
+Allow:
+
+- Add products.
+- Edit products.
+- Delete products.
+- Duplicate products.
+- Archive products.
+- Restore products.
+- Upload multiple images.
+- Change descriptions.
+- Change ingredients.
+- Edit nutritional information.
+- Change prices.
+- Set discounted prices.
+- Change preparation times.
+- Set availability.
+- Mark as featured.
+- Mark as best seller.
+- Mark as new.
+- Set spicy level.
+- Set vegetarian status.
+- Manage allergens.
+
+## Bulk management
+
+Allow administrators to:
+
+- Select multiple products.
+- Change prices in bulk.
+- Activate or deactivate products.
+- Change categories.
+- Update availability.
+- Export product lists.
+
+## Product scheduling
+
+Allow automatic product availability schedules.
+
+Examples:
+
+- Breakfast: 7 AM–11 AM.
+- Lunch: 11 AM–4 PM.
+- Dinner: 5 PM–11 PM.
+
+Automatically show or hide products according to configured schedules.
+
+All schedules must use the restaurant's configured timezone.
+
+---
+
+# 13. COMPLETE LIVE ORDER MANAGEMENT CONTROL CENTER
+
+Create a dedicated order management screen.
+
+Display orders in separate columns:
+
+- New Orders.
+- Confirmed.
+- Preparing.
+- Ready.
+- Out for Delivery.
+- Completed.
+- Cancelled.
+
+Every order card must show:
+
+- Order ID.
+- Customer name.
+- Order type.
+- Ordered products.
+- Product quantities.
+- Customization.
+- Special instructions.
+- Order time.
+- Estimated completion time.
+- Payment status.
+- Order total.
+- Waiting duration.
+
+## Search and filters
+
+Search orders using:
+
+- Order number.
+- Customer name.
+- Phone number.
+- Date.
+- Order type.
+- Payment status.
+- Order status.
+
+## Administrator order actions
+
+Allow authorized administrators to:
+
+- Accept order.
+- Reject order.
+- Edit order before preparation.
+- Add additional items.
+- Remove items.
+- Change quantity.
+- Change customization.
+- Change assigned table.
+- Change delivery method.
+- Change delivery address with authorization.
+- Update estimated time.
+- Change preparation priority.
+- Assign kitchen station.
+- Assign waiter.
+- Assign delivery staff.
+- Cancel order.
+- Initiate refund.
+- Print invoice.
+- Download receipt.
+- Add internal notes.
+- View complete order details.
+
+Maintain complete order status history.
+
+Financial changes must be reflected in payment records and invoices. Never silently alter completed transactions.
+
+Add sound notifications for new incoming orders with enable/disable controls.
+
+Show delayed orders in a separate warning section.
+
+Use real-time updates without refreshing the page.
+
+---
+
+# 14. RESTAURANT POS AND CASHIER SYSTEM
+
+Build a functional restaurant point-of-sale system.
+
+Allow cashiers to:
+
+- Create walk-in orders.
+- Select dine-in, takeaway or pickup.
+- Select restaurant tables.
+- Add products.
+- Customize items.
+- Change quantities.
+- Apply authorized discounts.
+- Calculate tax and service charges.
+- Accept supported payments.
+- Split bills where configured.
+- Print receipts.
+- Generate digital receipts.
+- Search previous orders.
+- View payment status.
+- Process authorized cancellations and refunds.
+
+Synchronize POS orders with:
+
+- Admin dashboard.
+- Kitchen Display System.
+- Inventory.
+- Table management.
+- Financial reports.
+- Customer order history.
+
+Every transaction must be recorded in the centralized database.
+
+---
+
+# 15. KITCHEN DISPLAY SYSTEM (KDS)
+
+Create a separate kitchen dashboard designed for tablets and large kitchen monitors.
+
+Keep the interface simple, fast and readable.
+
+## Kitchen stations
+
+- Pizza Station.
+- Burger Station.
+- Grill / Kebab Station.
+- Fryer Station.
+- Drinks Station.
+- Dessert Station.
+- Packing Station.
+
+Automatically route ordered items to the appropriate kitchen station.
+
+## Kitchen order tickets
+
+Display:
+
+- Order number.
+- Items to prepare.
+- Quantity.
+- Customization.
+- Allergies and special instructions.
+- Order type.
+- Table number.
+- Order waiting time.
+- Preparation deadline.
+
+## Kitchen actions
+
+Allow kitchen staff to:
+
+- Start cooking.
+- Mark individual items complete.
+- Mark order ready.
+- Report unavailable ingredients.
+- Request clarification.
+- Flag delayed orders.
+- Prioritize rush orders.
+- Update preparation progress.
+
+## Color-coded timers
+
+- Green: On time.
+- Orange: Approaching deadline.
+- Red: Delayed.
+
+Automatically synchronize kitchen updates with the admin dashboard and customer tracking page.
+
+---
+
+# 16. DELIVERY MANAGEMENT SYSTEM
+
+Create a complete delivery management dashboard.
+
+Display:
+
+- Incoming delivery orders.
+- Available delivery staff.
+- Assigned deliveries.
+- Delivery status.
+- Customer addresses.
+- Delivery contact details.
+- Estimated delivery time.
+- Delivery fees.
+- Delivery zones.
+- Delivery performance.
+
+## Delivery statuses
+
+- Waiting for Assignment.
+- Assigned.
+- Preparing.
+- Picked Up.
+- On the Way.
+- Delivered.
+- Failed Delivery.
+
+Allow administrators to assign delivery staff.
+
+Create a separate delivery personnel dashboard.
+
+Delivery personnel should only see their assigned deliveries and authorized customer information.
+
+Allow delivery personnel to:
+
+- View assigned orders.
+- View delivery addresses.
+- View customer contact information.
+- Update delivery status.
+- Mark orders picked up.
+- Mark orders on the way.
+- Mark orders delivered.
+- Report failed deliveries.
+
+Include Google Maps or equivalent integration for addresses and route visualization when configured.
+
+---
+
+# 17. LOYALTY PROGRAM, DAILY CHECK-IN AND GAMIFICATION
+
+Create an engaging customer loyalty system.
+
+## Daily check-in
+
+Customers receive points for visiting the website or checking in daily.
+
+Example:
+
+- Day 1: 5 points.
+- Day 2: 10 points.
+- Day 3: 15 points.
+- Day 7: Special bonus.
+
+Create a daily streak system.
+
+Include:
+
+- Daily rewards.
+- Weekly rewards.
+- Monthly rewards.
+- Login streaks.
+- Bonus points.
+- Birthday rewards.
+- Referral rewards.
+- First-order rewards.
+- Special membership rewards.
+
+Prevent customers from claiming the same daily reward multiple times.
+
+Use server-side validation to prevent reward manipulation.
+
+## Membership levels
+
+- Bronze.
+- Silver.
+- Gold.
+- Platinum.
+- VIP.
+
+Each level must have configurable benefits.
+
+## Reward redemption
+
+Allow customers to exchange points for:
+
+- Free fries.
+- Free drinks.
+- Discount coupons.
+- Free dessert.
+- Percentage discounts.
+- Special combo deals.
+
+Create a beautiful loyalty dashboard with animated progress bars and reward cards.
+
+## Additional gamification
+
+Include:
+
+- Daily check-in celebrations.
+- Reward unlock animations.
+- Confetti milestones.
+- Membership progress.
+- Exclusive challenges where configured.
+- Reward history.
+- Loyalty transaction history.
+
+---
+
+# 18. OFFERS, DISCOUNTS AND MARKETING MANAGEMENT
+
+Create a complete promotions system.
+
+## Offer types
+
+- Buy One Get One Free.
+- 20% Off.
+- 30% Off.
+- Free Delivery.
+- Free Drink.
+- Family Combo Offers.
+- Weekend Specials.
+- Lunch Specials.
+- Happy Hour.
+- First Order Discount.
+- Birthday Offers.
+- Limited-Time Deals.
+
+## Admin promotion management
+
+Allow administrators to:
+
+- Create offers.
+- Edit offers.
+- Delete offers.
+- Set discount percentage.
+- Set fixed discounts.
+- Set expiration dates.
+- Set usage limits.
+- Set minimum order value.
+- Select eligible products.
+- Select eligible categories.
+- Target customer groups.
+- Activate promotions.
+- Deactivate promotions.
+
+Show countdown timers only for genuinely time-limited offers.
+
+Create an attractive customer-facing offers page.
+
+Include marketing campaign management and configurable abandoned-cart recovery through supported email or messaging integrations.
+
+---
+
+# 19. RESERVATIONS AND WAITING LIST
+
+Build a complete reservation system.
+
+Customers can:
+
+- Select reservation date.
+- Choose time.
+- Select number of guests.
+- Choose preferred seating area.
+- Enter special requests.
+- Submit reservation.
+
+The system must check actual table availability.
+
+Administrators can:
+
+- Accept reservations.
+- Reject reservations.
+- Reschedule reservations.
+- Cancel reservations.
+- Assign tables.
+- Manage walk-in customers.
+- Manage waiting lists.
+
+Display estimated waiting times for walk-in customers.
+
+Prevent double-booking of the same table.
+
+Synchronize reservations with the restaurant floor plan.
+
+---
+
+# 20. NOTIFICATIONS AND ALERT CENTER
+
+Build a real-time notification system for customers, administrators and staff.
+
+## Customer notifications
+
+- Order confirmed.
+- Order accepted.
+- Food preparation started.
+- Food ready.
+- Delivery assigned.
+- Delivery on the way.
+- Order delivered.
+- Reservation confirmed.
+- Special offers.
+- Reward earned.
+
+## Admin notifications
+
+- New order received.
+- New customer registration.
+- Payment completed.
+- Order delayed.
+- Kitchen overloaded.
+- Low inventory.
+- Item sold out.
+- New reservation.
+- Customer complaint.
+- Delivery issue.
+- High order volume.
+- Failed payment.
+- Refund request.
+- Suspicious login.
+- System error.
+
+## Notification controls
+
+Allow users to:
+
+- Mark notification as read.
+- Mark all as read.
+- Filter notifications.
+- Set notification preferences.
+- Open related records directly.
+- Enable or disable sound notifications.
+
+Support properly configured:
+
+- In-app notifications.
+- Email.
+- SMS.
+- WhatsApp.
+- Push notifications.
+
+Use actual notification provider integrations. Show delivery status where supported.
+
+---
+
+# 21. INVENTORY, STOCK AND SUPPLIER MANAGEMENT
+
+Build a smart inventory management module.
+
+Track:
+
+- Ingredients.
+- Food supplies.
+- Drinks.
+- Packaging.
+- Meat.
+- Vegetables.
+- Cheese.
+- Sauces.
+- Flour.
+- Cooking oil.
+
+## Inventory features
+
+- Current stock.
+- Minimum stock level.
+- Stock consumption.
+- Purchase records.
+- Supplier details.
+- Expiry dates.
+- Stock adjustment.
+- Wastage tracking.
+- Low-stock alerts.
+- Out-of-stock alerts.
+
+Automatically reduce ingredient stock according to configured recipe quantities when the configured kitchen consumption event occurs.
+
+Automatically mark products unavailable when required ingredients run out, subject to administrator configuration.
+
+Create supplier management with:
+
+- Supplier profiles.
+- Contact information.
+- Purchase history.
+- Stock orders.
+- Supplier records.
+
+---
+
+# 22. STAFF AND EMPLOYEE MANAGEMENT
+
+Create a complete staff management system.
+
+## Roles
+
+- Super Admin.
+- Restaurant Owner.
+- Restaurant Manager.
+- Cashier.
+- Kitchen Staff.
+- Waiter.
+- Delivery Person.
+- Inventory Manager.
+
+## Staff management features
+
+Allow administrators to:
+
+- Add staff.
+- Edit staff.
+- Deactivate staff.
+- Assign roles.
+- Configure permissions.
+- Manage attendance.
+- Manage shifts.
+- View activity history.
+- Assign orders.
+- Generate performance reports.
+
+Create separate interfaces for:
+
+- Manager.
+- Cashier.
+- Kitchen staff.
+- Waiter.
+- Delivery personnel.
+- Inventory manager.
+
+Do not give every employee unrestricted admin access.
+
+---
+
+# 23. ROLE-BASED ACCESS CONTROL AND PERMISSION MANAGER
+
+Create an advanced permission management system.
+
+The Super Admin can create custom roles and configure individual permissions.
+
+Example:
+
+Restaurant Owner:
+Full system access.
+
+Manager:
+Orders, staff, reservations, products and reports.
+
+Cashier:
+Orders, payments and receipts.
+
+Kitchen Staff:
+Kitchen orders and preparation statuses.
+
+Waiter:
+Assigned tables and customer requests.
+
+Delivery Staff:
+Assigned deliveries only.
+
+Inventory Manager:
+Inventory and supplier management.
+
+## Permission types
+
+- View.
+- Create.
+- Edit.
+- Delete.
+- Export.
+- Approve.
+- Refund.
+- Manage Settings.
+
+Include section-specific permissions.
+
+Maintain access history showing who accessed sensitive modules and when.
+
+Enforce every permission on the server.
+
+---
+
+# 24. REVIEWS AND CUSTOMER FEEDBACK
+
+Create a complete review and rating system.
+
+Customers can review completed orders.
+
+Support:
+
+- Star ratings.
+- Written feedback.
+- Food quality ratings.
+- Delivery ratings.
+- Service ratings.
+- Optional food photos.
+
+Administrators can:
+
+- View reviews.
+- Reply to reviews.
+- Report inappropriate reviews.
+- Highlight selected reviews on the homepage.
+
+Display average product ratings and restaurant ratings.
+
+---
+
+# 25. FINANCIAL AND PAYMENT CONTROL CENTER
+
+Create a complete financial dashboard.
+
+Display:
+
+- Total revenue.
+- Gross sales.
+- Net sales.
+- Taxes.
+- Discounts.
+- Delivery charges.
+- Refunds.
+- Payment processing fees.
+- Cash transactions.
+- Card transactions.
+- Digital wallet transactions.
+
+## Payment management
+
+Allow authorized administrators to:
+
+- View transactions.
+- Search transactions.
+- Filter by status.
+- View payment details.
+- View failed payments.
+- View pending payments.
+- Reconcile payments.
+- Track refunds.
+- Generate financial reports.
+
+Use real payment provider integration.
+
+Never store raw card numbers or sensitive card authentication information.
+
+Never treat a pending or failed payment as successful.
+
+---
+
+# 26. ADVANCED ANALYTICS AND REPORTING
+
+Create a powerful analytics section.
+
+Reports must include:
+
+- Daily revenue.
+- Weekly revenue.
+- Monthly revenue.
+- Annual revenue.
+- Best-selling products.
+- Least-selling products.
+- Most profitable items.
+- Sales by category.
+- Peak hours.
+- Customer retention.
+- New customers.
+- Returning customers.
+- Average order value.
+- Average preparation time.
+- Delivery performance.
+- Table occupancy.
+- Staff performance.
+- Discount usage.
+- Inventory wastage.
+
+Allow authorized administrators to export reports to:
+
+- CSV.
+- PDF.
+
+Provide date filtering and meaningful data visualizations.
+
+All reports must be calculated from actual database records.
+
+---
+
+# 27. RESTAURANT SETTINGS AND CONFIGURATION CENTER
+
+Create a centralized restaurant settings page.
+
+## Restaurant information
+
+Allow editing:
+
+- Restaurant name.
+- Logo.
+- Phone.
+- Email.
+- Address.
+- Opening hours.
+- Closing hours.
+- Holidays.
+- Weekly schedules.
+- Delivery areas.
+- Pickup availability.
+- Table capacity.
+
+## Ordering settings
+
+- Minimum order amount.
+- Maximum order amount.
+- Preparation time settings.
+- Delivery fees.
+- Service charges.
+- Tax rates.
+- Order cancellation rules.
+- Scheduled orders.
+- Maximum kitchen capacity.
+
+## Rush-hour settings
+
+- Peak-hour schedules.
+- Busy-hour thresholds.
+- Maximum simultaneous orders.
+- Automatic order throttling.
+- Emergency order pause.
+- Manual waiting-time adjustments.
+
+## Notification settings
+
+- New order alerts.
+- Sound settings.
+- Email alerts.
+- SMS alerts.
+- WhatsApp alerts.
+- Push notifications.
+
+Make settings editable only by authorized administrators.
+
+---
+
+# 28. SMART RECOMMENDATIONS AND AUTOMATION
+
+Implement intelligent features throughout the platform.
+
+## Smart food recommendations
+
+Recommend food based on:
+
+- Previous orders.
+- Favorite categories.
+- Popular products.
+- Current offers.
+- Frequently purchased combinations.
+
+## Intelligent upselling
+
+When a customer adds a burger, recommend:
+
+- Fries.
+- Cold drink.
+- Extra cheese.
+- Dessert.
+- Combo upgrade.
+
+Create relevant recommendations for other food categories.
+
+## Order scheduling
+
+Allow customers to order food for a future date and time.
+
+Validate the selected time against operating hours and kitchen capacity.
+
+## Abandoned cart recovery
+
+Support configured reminders for customers who leave carts without ordering.
+
+## Customer referral program
+
+Provide referral codes and configurable rewards for successful referrals.
+
+## Capacity management
+
+Limit online orders when the kitchen reaches maximum capacity.
+
+## Multi-branch support
+
+Prepare the system for future expansion to multiple restaurant branches.
+
+Each branch must have its own:
+
+- Menu.
+- Orders.
+- Tables.
+- Staff.
+- Inventory.
+- Sales reports.
+- Operating hours.
+
+Use proper branch-based data isolation and access permissions.
+
+---
+
+# 29. SYSTEM HEALTH AND TECHNICAL MONITORING
+
+Create a system monitoring dashboard for authorized technical administrators.
+
+Display:
+
+- Server status.
+- API health.
+- Database connectivity.
+- WebSocket connection status.
+- Background job status.
+- Payment gateway connectivity.
+- Image storage status.
+- Email service status.
+- Notification delivery status.
+- Recent errors.
+
+Provide an error log viewer.
+
+Do not expose sensitive credentials or internal secrets in the dashboard.
+
+---
+
+# 30. BACKUP, RESTORE AND DATA MANAGEMENT
+
+Allow authorized administrators to:
+
+- Schedule database backups.
+- View backup history.
+- Download backups.
+- Restore from verified backups.
+- Export customer data.
+- Export order records.
+- Export products.
+- Export financial reports.
+
+Require strong confirmation and appropriate authorization before destructive restore operations.
+
+Maintain appropriate data retention and recovery procedures.
+
+---
+
+# 31. DATABASE AND BACKEND ARCHITECTURE
+
+Build the application using a modern, scalable architecture.
+
+## Frontend
+
+- React.js.
+- TypeScript.
+- Tailwind CSS.
+- Framer Motion.
+- Lucide Icons.
+- Recharts.
+
+## Backend
+
+- Node.js.
+- Express.js.
+- REST API.
+- Socket.IO for real-time communication.
+
+## Database
+
+- PostgreSQL.
+- Prisma ORM.
+
+## Authentication
+
+- Secure authentication.
+- Role-based access control.
+- Protected routes.
+- Password hashing.
+- Session management.
+- Two-factor authentication where configured.
+
+## Storage
+
+- Cloudinary or equivalent image storage for food images and profile pictures.
+
+## Integrations
+
+- Payment gateway.
+- Google Maps or equivalent.
+- Email notification provider.
+- SMS provider.
+- WhatsApp provider.
+- Push notification service where configured.
+
+## Database entities
+
+Create properly related relational database tables for:
+
+- Users.
+- Customer Profiles.
+- Staff.
+- Roles.
+- Permissions.
+- Products.
+- Categories.
+- Product Images.
+- Product Variants.
+- Ingredients.
+- Inventory.
+- Suppliers.
+- Orders.
+- Order Items.
+- Order Status History.
+- Payments.
+- Refunds.
+- Tables.
+- Restaurant Floors.
+- Reservations.
+- Waitlists.
+- Delivery Assignments.
+- Coupons.
+- Promotions.
+- Loyalty Accounts.
+- Loyalty Transactions.
+- Daily Check-ins.
+- Reviews.
+- Notifications.
+- Restaurant Settings.
+- Website Content.
+- Website Versions.
+- Audit Logs.
+- Admin Sessions.
+- Login History.
+- Backups.
+- Branches.
+- Support Requests.
+
+Use proper relationships, constraints, transactions, validation and indexes.
+
+Use database transactions for critical operations such as order creation, inventory changes, payment records and loyalty rewards.
+
+---
+
+# 32. REAL-TIME SYNCHRONIZATION
+
+Real-time functionality is essential.
+
+Use Socket.IO or equivalent technology for:
+
+- New order notifications.
+- Order status changes.
+- Kitchen updates.
+- Table status changes.
+- Customer order tracking.
+- Inventory updates.
+- Live dashboard statistics.
+- Delivery updates.
+- Restaurant occupancy.
+- Staff notifications.
+
+All relevant panels must remain synchronized.
+
+## Example complete order workflow
+
+When a customer places an order:
+
+1. Validate the order.
+2. Save it in the database.
+3. Generate its unique order number.
+4. Record payment status correctly.
+5. Notify the admin dashboard.
+6. Send the kitchen order ticket.
+7. Route products to relevant kitchen stations.
+8. Recalculate restaurant workload.
+9. Calculate estimated preparation time.
+10. Notify the customer.
+11. Update the customer tracking page automatically.
+
+When the kitchen changes an order status:
+
+1. Save the status change.
+2. Record the responsible staff member.
+3. Update order history.
+4. Synchronize the admin dashboard.
+5. Update customer tracking.
+6. Send the appropriate notification.
+7. Recalculate estimated waiting times when necessary.
+
+Never rely on static or randomly generated data for real-time functionality.
+
+---
+
+# 33. SECURITY, PRIVACY AND RELIABILITY
+
+Implement:
+
+- Secure authentication.
+- Password hashing.
+- Server-side validation.
+- Role-based authorization.
+- Protected routes.
+- Protection against SQL injection.
+- Protection against common web vulnerabilities.
+- Rate limiting.
+- Secure payment handling.
+- Input sanitization.
+- Audit logging.
+- Database backups.
+- Error handling.
+- Secure API endpoints.
+- Session expiration.
+- Secure password recovery.
+- Permission checks.
+- Account lockout protection.
+
+Never expose:
+
+- Customer payment details.
+- Private customer information to unauthorized staff.
+- Administrator credentials.
+- API secrets.
+- Database credentials.
+- Internal system secrets.
+
+Apply appropriate privacy and data retention policies.
+
+---
+
+# 34. DEMO MODE AND REALISTIC SAMPLE DATA
+
+Create a complete demo environment.
+
+Include:
+
+- Sample food categories.
+- At least 40 realistic food products.
+- Realistic food images.
+- Sample customers.
+- Sample orders.
+- Sample tables.
+- Sample reservations.
+- Sample staff.
+- Sample promotions.
+- Sample inventory records.
+- Sample suppliers.
+- Sample kitchen orders.
+- Sample table occupancy.
+
+Create a demo admin account for local development.
+
+Clearly document its credentials in the development documentation.
+
+Provide an option to reset demo data.
+
+Keep demonstration data completely separate from production data.
+
+Label demonstration data clearly.
+
+Never mix demo transactions with real financial reporting.
+
+---
+
+# 35. COMPLETE ROLE-BASED PAGE STRUCTURE
+
+## Customer website
+
+1. Home.
+2. Menu.
+3. Categories.
+4. Product Details.
+5. Offers & Deals.
+6. Shopping Cart.
+7. Checkout.
+8. Order Tracking.
+9. Table Reservations.
+10. Loyalty & Rewards.
+11. My Profile.
+12. My Orders.
+13. Favorites.
+14. About Us.
+15. Contact Us.
+16. Customer Reviews.
+17. FAQs.
+18. Privacy Policy.
+19. Terms & Conditions.
+
+## Super Admin panel
+
+1. Dashboard.
+2. Live Orders.
+3. Order History.
+4. Customers.
+5. User Activity.
+6. Staff.
+7. Roles & Permissions.
+8. Food Menu.
+9. Categories.
+10. Product Management.
+11. Inventory.
+12. Suppliers.
+13. Restaurant Tables.
+14. Floor Plan.
+15. Reservations.
+16. Waiting List.
+17. Kitchen Management.
+18. Delivery Management.
+19. Offers & Discounts.
+20. Loyalty Management.
+21. Payments & Transactions.
+22. Refunds.
+23. Reviews.
+24. Marketing.
+25. Analytics.
+26. Financial Reports.
+27. Restaurant Settings.
+28. Website Customization.
+29. Notification Settings.
+30. Security Center.
+31. Audit Logs.
+32. Backup & Recovery.
+33. Integrations.
+34. System Health.
+
+## Individual staff panels
+
+Create separate role-based interfaces for:
+
+- Restaurant Manager.
+- Cashier.
+- Kitchen Staff.
+- Waiter.
+- Delivery Personnel.
+- Inventory Manager.
+
+Each interface must show only authorized information and actions.
+
+---
+
+# 36. FUNCTIONALITY AND QUALITY ASSURANCE
+
+The application must meet these requirements:
+
+1. Every navigation link works.
+2. Every button performs its intended action.
+3. Every form has proper validation.
+4. Every CRUD operation works.
+5. Every admin section opens its own functional page.
+6. Every dashboard uses real database records.
+7. Every status update is persisted.
+8. Every relevant action is recorded in history.
+9. Every role has the correct permissions.
+10. Every protected route checks authentication.
+11. Every sensitive operation checks authorization.
+12. Customer ordering works from start to finish.
+13. Checkout correctly calculates totals.
+14. Payment status is accurate.
+15. Kitchen updates synchronize in real time.
+16. Table management works.
+17. Reservations prevent double-booking.
+18. Inventory changes are recorded.
+19. Loyalty rewards cannot be claimed repeatedly.
+20. Notifications work through configured providers.
+21. Reports use actual records.
+22. Website customization changes are publishable.
+23. Images load correctly.
+24. Search and filters work.
+25. Loading, error and empty states are implemented.
+26. The website is fully responsive.
+27. The code is organized and maintainable.
+28. Customer and admin experiences are equally polished.
+
+Do not leave unfinished pages.
+
+Do not create decorative buttons without functionality.
+
+Do not hardcode dynamic business statistics.
+
+Do not simulate live data using random numbers.
+
+Do not expose protected information.
+
+Do not create broken image links.
+
+---
+
+# 37. DEVELOPMENT AND IMPLEMENTATION STRATEGY
+
+Build the application in logical development phases while maintaining one unified architecture and database.
+
+### Phase 1: Foundation
+- Project setup.
+- Database schema.
+- Authentication.
+- Role-based access control.
+- Core design system.
+- Customer and admin layouts.
+
+### Phase 2: Customer website
+- Homepage.
+- Menu.
+- Product customization.
+- Shopping cart.
+- Checkout.
+- Customer accounts.
+
+### Phase 3: Restaurant operations
+- POS.
+- Order management.
+- Kitchen Display System.
+- Table management.
+- Reservations.
+- Waiting list.
+- Delivery management.
+
+### Phase 4: Super Admin
+- Secure admin access.
+- Dashboard.
+- Customer management.
+- Staff management.
+- Product management.
+- Website customization.
+- Recent activity.
+- Permission management.
+
+### Phase 5: Business management
+- Inventory.
+- Suppliers.
+- Payments.
+- Refunds.
+- Offers.
+- Loyalty.
+- Marketing.
+- Reviews.
+
+### Phase 6: Advanced functionality
+- Real-time synchronization.
+- Smart preparation-time calculations.
+- Notifications.
+- Analytics.
+- Multi-branch support.
+- QR ordering.
+- Smart recommendations.
+
+### Phase 7: Security and finalization
+- Security testing.
+- Permission testing.
+- Database validation.
+- Responsive testing.
+- Performance optimization.
+- Error handling.
+- Demo data.
+- Backup and recovery.
+
+Do not sacrifice the functionality of later modules simply to make the first screen look impressive.
+
+Maintain consistent architecture throughout every phase.
+
+---
+
+# 38. FINAL EXPECTED EXPERIENCE
+
+The final application must combine the visual quality of a luxury food-delivery brand with the operational power of a professional restaurant POS and management platform.
+
+### Customer experience
+
+Customers should be able to:
+
+- Explore beautiful food images.
+- Discover categories.
+- Customize meals.
+- Add products to their cart.
+- Place orders.
+- Choose delivery or pickup.
+- Reserve tables.
+- Scan QR codes.
+- Track orders live.
+- Earn loyalty points.
+- Complete daily check-ins.
+- Redeem rewards.
+- Review their meals.
+- Manage their profiles.
+
+### Restaurant owner experience
+
+The restaurant owner should be able to control the entire business from one secure Super Admin dashboard.
+
+They must be able to:
+
+- Monitor all customers.
+- View recent user activity.
+- View all orders.
+- Change order statuses.
+- Edit products.
+- Change prices.
+- Manage food availability.
+- Manage customers.
+- Suspend or reactivate accounts.
+- Manage employees.
+- Change permissions.
+- Monitor restaurant tables.
+- Manage reservations.
+- Monitor kitchen operations.
+- Manage deliveries.
+- Manage inventory.
+- Manage promotions.
+- Manage loyalty rewards.
+- Monitor payments.
+- Manage refunds.
+- Customize the entire website.
+- Edit restaurant settings.
+- View analytics.
+- Export reports.
+- Review audit history.
+- Manage system security.
+- Monitor system health.
+- Manage backups.
+
+Every major record must have appropriate detail views, editing functionality, status management and history.
+
+**ULTIMATE GOAL:**
+
+Create a next-generation, fully integrated, smart fast-food restaurant ecosystem with a stunning luxury orange visual identity, beautiful glassmorphism, flying food animations, cinematic interactions, powerful Super Admin controls, secure password-protected management sections, complete customer experiences, intelligent restaurant operations, and genuine real-time functionality.
+
+The result must look and operate like a premium commercial restaurant technology product that could be deployed for a real restaurant business.
+
+**MOST IMPORTANT:** Prioritize both exceptional design and genuine functionality. Never deliver only a visual prototype. Build the complete connected system with working frontend, backend, database, authentication, permissions, integrations and real-time communication.

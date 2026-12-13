@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-body: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 300;
+    letter-spacing: 0.015em;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-heading, .font-display, .font-serif {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    letter-spacing: -0.01em;
+  }
+
+  .font-sans, .font-body {
+    font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury glassmorphism surfaces */
+.glass-panel {
+  background: rgba(255, 253, 250, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(234, 88, 12, 0.14);
+}
+
+.dark .glass-panel {
+  background: rgba(26, 23, 21, 0.78);
+  border: 1px solid rgba(251, 146, 60, 0.16);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(24, 22, 21, 0.08);
+}
+
+.dark .glass-card {
+  background: rgba(30, 27, 25, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* JUTT BROTHERS Luxury Palette & Marquee */
+.btn-navy {
+  background-color: #17263D;
+  color: #F8F5EF;
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-navy:hover:not(:disabled) {
+  background-color: #223755;
+  color: #FFFFFF;
+}
+
+.btn-gold {
+  background-color: #B99A63;
+  color: #17263D;
+  font-weight: 600;
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-gold:hover:not(:disabled) {
+  background-color: #c9ad76;
+}
+
+.btn-outline-gold {
+  border: 1px solid #B99A63;
+  color: #B99A63;
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-outline-gold:hover:not(:disabled) {
+  background-color: #B99A63;
+  color: #17263D;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+
+.btn-luxury-orange:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -6px rgba(234, 88, 12, 0.45);
+  filter: brightness(1.04);
+}
+
+.btn-luxury-orange:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@keyframes bannerSlideLeft {
+  from { margin-left: 12%; }
+  to { margin-left: 0; }
+}
+
+.banner-slide-left {
+  animation: bannerSlideLeft 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 162, 158, 0.4);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(234, 88, 12, 0.55);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
