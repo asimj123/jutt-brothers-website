@@ -992,12 +992,18 @@ export function createAdminRouter(io: SocketIOServer) {
         .replace(/[^a-z0-9._-]/gi, '-')
         .replace(/\.(png|jpe?g|webp)$/i, '')
         .slice(0, 80) || 'banner-image';
+      if (process.env.VERCEL || process.env.VERCEL_ENV) {
+        const dataUrl = `data:${match[1]};base64,${match[2]}`;
+        res.status(201).json({ success: true, imageUrl: dataUrl, persistent: false });
+        return;
+      }
+
       const uniqueName = `${safeName}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${extension}`;
       const uploadsDir = path.resolve(process.cwd(), 'public/uploads');
       fs.mkdirSync(uploadsDir, { recursive: true });
       fs.writeFileSync(path.join(uploadsDir, uniqueName), buffer);
 
-      res.status(201).json({ success: true, imageUrl: `/uploads/${uniqueName}` });
+      res.status(201).json({ success: true, imageUrl: `/uploads/${uniqueName}`, persistent: true });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to upload banner image' });
     }
