@@ -1228,16 +1228,16 @@ export function seedInitialData() {
     `);
 
     bannerStmt.run(
-      'HAUTE TEXTILES 2026',
-      'ELEGANCE IN EVERY THREAD',
-      'Discover Premium Unstitched Fabrics Crafted for the Modern Gentleman. 100% Pure Egyptian Giza Cottons, Royal Silk Boski & Bespoke Suiting.',
-      'Explore Collection',
+      'PREMIUM PAKISTANI FABRICS',
+      'Style with\nPremium Fabrics',
+      'Boski • Cotton • Wash & Wear • and More...',
+      'Shop Now',
       '/shop',
       'Shop Pure Boski',
       '/shop?category=boski',
-      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=2000&q=85',
-      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
-      'NEW ARRIVALS LIVE',
+      '/assets/fabrics/jb_hero_banner.jpg',
+      '/assets/fabrics/jb_hero_banner.jpg',
+      'PREMIUM COLLECTION',
       1
     );
 
