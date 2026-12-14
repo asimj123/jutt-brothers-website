@@ -312,7 +312,14 @@ export function seedDatabase(_force = false) {
 
 export function seedInitialData() {
   const catCount = db.prepare(`SELECT COUNT(*) as count FROM categories`).get() as { count: number };
-  if (catCount.count > 0) return;
+  if (catCount.count > 0) {
+    if (IS_SERVERLESS) {
+      db.prepare(`UPDATE homepage_banners SET desktop_image_url='/assets/fabrics/jb_fabric_boski.jpg', mobile_image_url='/assets/fabrics/jb_fabric_boski.jpg' WHERE heading='THE ROYAL BOSKI LEGACY'`).run();
+      db.prepare(`UPDATE homepage_banners SET desktop_image_url='/assets/fabrics/jb_fabric_washwear.jpg', mobile_image_url='/assets/fabrics/jb_fabric_washwear.jpg' WHERE heading='FEATHERLIGHT EGYPTIAN COTTONS'`).run();
+      db.prepare(`UPDATE homepage_banners SET desktop_image_url='/assets/fabrics/jb_hero_banner.jpg', mobile_image_url='/assets/fabrics/jb_hero_banner.jpg', heading='Style with\nPremium Fabrics', subheading='Boski • Cotton • Wash & Wear • and More...', eyebrow='PREMIUM PAKISTANI FABRICS', button_text_1='Shop Now', button_link_1='/shop' WHERE heading='ELEGANCE IN EVERY THREAD'`).run();
+    }
+    return;
+  }
 
   withTransaction(() => {
     // 1. Categories
@@ -1249,8 +1256,8 @@ export function seedInitialData() {
       '/shop?category=boski',
       'Shop Eid Specials',
       '/shop?collection=eid-collection',
-      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=2000&q=85',
-      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+      '/assets/fabrics/jb_fabric_boski.jpg',
+      '/assets/fabrics/jb_fabric_boski.jpg',
       'HEIRLOOM SILK COLLECTION',
       2
     );
@@ -1263,8 +1270,8 @@ export function seedInitialData() {
       '/shop?collection=summer-collection',
       'Explore Wash & Wear',
       '/shop?category=wash-and-wear',
-      'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=2000&q=85',
-      'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
+      '/assets/fabrics/jb_fabric_washwear.jpg',
+      '/assets/fabrics/jb_fabric_washwear.jpg',
       'SUMMER 2026',
       3
     );
