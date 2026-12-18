@@ -55,6 +55,18 @@ function normalizeParams(params: unknown[] = []) {
   return params.map((p) => (p === undefined ? null : typeof p === 'boolean' ? (p ? 1 : 0) : p));
 }
 
+/** SSL is configured through the `ssl` option below, so drop the URL's own ssl query params
+ * (e.g. Neon's "?sslmode=require&channel_binding=require") without breaking the rest of the URL. */
+export function stripSslParams(url: string): string {
+  try {
+    const u = new URL(url);
+    for (const key of ['sslmode', 'channel_binding', 'sslrootcert', 'sslcert', 'sslkey']) u.searchParams.delete(key);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 async function createPostgres(url: string): Promise<Database> {
   const pg = (await import('pg')).default;
   // COUNT(*) / SUM over integers return int8 → parse as JS numbers
@@ -63,7 +75,7 @@ async function createPostgres(url: string): Promise<Database> {
 
   const needsSsl = !/localhost|127\.0\.0\.1/.test(url) && !/sslmode=disable/.test(url);
   const pool = new pg.Pool({
-    connectionString: url.replace(/[?&]sslmode=require/, ''),
+    connectionString: stripSslParams(url),
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
     max: IS_SERVERLESS ? 3 : 10,
     idleTimeoutMillis: 10_000,
