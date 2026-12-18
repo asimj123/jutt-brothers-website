@@ -33,23 +33,138 @@ interface HeroBannerProps {
   onNavigate: (path: string) => void;
 }
 
+/** The banner's text, features and buttons. */
+function HeroText({
+  banner,
+  onNavigate,
+  preview = false,
+  visibility = 'flex',
+}: {
+  banner: HomepageBanner;
+  onNavigate?: (path: string) => void;
+  preview?: boolean;
+  /** Display classes, e.g. "hidden md:flex" to hide the text on phones. */
+  visibility?: string;
+}) {
+  const lines = (banner.heading || '').split('\n').filter((l) => l.trim());
+  const lastLine = lines.length > 1 ? lines.pop() : null;
+  const features = (banner.features || []).filter(Boolean);
+  const go = (link: string) => onNavigate?.(link || '/shop');
+
+  return (
+    <div
+      className={`relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 ${visibility} ${
+        preview ? 'items-center' : 'items-center pb-8 md:pb-16'
+      }`}
+    >
+      <div className={`w-full ${preview ? 'max-w-[54%]' : 'max-w-[64%] sm:max-w-[60%] md:max-w-none lg:max-w-[560px]'} text-left text-white`}>
+        {banner.eyebrow && (
+          <div className="flex items-center gap-3">
+            <span className="hero-gold-rule h-px w-8 sm:w-12 shrink-0" />
+            <span className="text-[9px] tracking-[0.2em] whitespace-nowrap md:whitespace-normal sm:text-xs sm:tracking-[0.3em] font-sans uppercase font-semibold text-[#D9BC84]">
+              {banner.eyebrow}
+            </span>
+          </div>
+        )}
+
+        {(lines.length > 0 || lastLine) && (
+          <h1
+            className={`mt-4 sm:mt-5 font-serif font-normal leading-[1.02] text-white ${
+              preview ? 'text-4xl' : 'text-[2.3rem] whitespace-nowrap sm:text-6xl lg:text-7xl md:whitespace-normal'
+            }`}
+          >
+            {lines.map((line, i) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+            {lastLine && <span className="block italic text-[#D9BC84]">{lastLine}</span>}
+          </h1>
+        )}
+
+        {banner.subheading && (
+          <p
+            className={`mt-4 sm:mt-5 text-white/90 font-sans ${
+              preview ? 'text-sm tracking-[0.08em]' : 'text-[12.5px] tracking-normal whitespace-nowrap sm:text-lg sm:tracking-[0.08em] md:whitespace-normal'
+            }`}
+          >
+            {banner.subheading}
+          </p>
+        )}
+
+        {features.length > 0 && (
+          <ul
+            className={`grid grid-cols-2 ${
+              preview ? 'mt-5 gap-x-4 gap-y-3 grid-cols-4 max-w-full' : 'mt-7 gap-y-5 max-w-[15rem] md:gap-x-4 md:gap-y-3 md:grid-cols-4 md:max-w-xl'
+            }`}
+          >
+            {features.map((label, i) => {
+              const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
+              return (
+                <li
+                  key={`${label}-${i}`}
+                  className={`flex items-center ${
+                    preview
+                      ? 'gap-2.5 flex-col text-center'
+                      : 'flex-col text-center gap-2 px-2 even:border-l even:border-[#B99A63]/70 md:flex-row md:text-left md:gap-2.5 md:px-0 md:even:border-l-0'
+                  }`}
+                >
+                  <span className="w-11 h-11 rounded-full border border-[#B99A63]/70 flex items-center justify-center shrink-0 bg-black/15">
+                    <Icon className="w-5 h-5 text-[#D9BC84]" strokeWidth={1.5} />
+                  </span>
+                  <span className="text-[12px] sm:text-xs leading-tight text-white/90 tracking-wide">{label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {(banner.buttonText1 || banner.buttonText2) && (
+          <div className="mt-8 flex flex-wrap gap-3">
+            {banner.buttonText1 && (
+              <button
+                type="button"
+                onClick={() => go(banner.buttonLink1)}
+                className={`bg-[#B99A63] hover:bg-[#C9AC78] text-[#17263D] uppercase tracking-[0.16em] inline-flex items-center gap-2 whitespace-nowrap transition-colors font-bold shadow-lg ${
+                  preview ? 'text-xs py-3.5 px-7' : 'text-sm py-4 px-10 rounded-full md:rounded-none md:py-3.5 md:px-9'
+                }`}
+              >
+                <span>{banner.buttonText1}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+            {banner.buttonText2 && (
+              <button
+                type="button"
+                onClick={() => go(banner.buttonLink2)}
+                className="border border-white/70 text-white hover:bg-white hover:text-[#17263D] text-xs sm:text-sm uppercase tracking-[0.16em] py-3.5 px-7 transition-colors font-semibold"
+              >
+                {banner.buttonText2}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** One hero slide: background photograph + real, editable text. */
 export function HeroSlide({
   banner,
   onNavigate,
   eager,
   preview = false,
+  mobileText = true,
 }: {
   banner: HomepageBanner;
   onNavigate?: (path: string) => void;
   eager?: boolean;
   /** Renders the desktop layout at any width (used in the admin preview). */
   preview?: boolean;
+  /** False when the slider shows one fixed text block on phones instead. */
+  mobileText?: boolean;
 }) {
-  const lines = (banner.heading || '').split('\n').filter((l) => l.trim());
-  const lastLine = lines.length > 1 ? lines.pop() : null;
-  const features = (banner.features || []).filter(Boolean);
-  const go = (link: string) => onNavigate?.(link || '/shop');
 
   return (
     <div className="hero-slide bg-[#0E1626]">
@@ -77,100 +192,7 @@ export function HeroSlide({
 
       {/* No overlay: the banner photo is shown exactly as uploaded. */}
 
-      <div
-        className={`relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex ${
-          preview ? 'items-center' : 'items-center pb-8 md:pb-16'
-        }`}
-      >
-        <div className={`w-full ${preview ? 'max-w-[54%]' : 'max-w-[64%] sm:max-w-[60%] md:max-w-none lg:max-w-[560px]'} text-left text-white`}>
-          {banner.eyebrow && (
-            <div className="flex items-center gap-3">
-              <span className="hero-gold-rule h-px w-8 sm:w-12 shrink-0" />
-              <span className="text-[9px] tracking-[0.2em] whitespace-nowrap md:whitespace-normal sm:text-xs sm:tracking-[0.3em] font-sans uppercase font-semibold text-[#D9BC84]">
-                {banner.eyebrow}
-              </span>
-            </div>
-          )}
-
-          {(lines.length > 0 || lastLine) && (
-            <h1
-              className={`mt-4 sm:mt-5 font-serif font-normal leading-[1.02] text-white ${
-                preview ? 'text-4xl' : 'text-[2.3rem] whitespace-nowrap sm:text-6xl lg:text-7xl md:whitespace-normal'
-              }`}
-            >
-              {lines.map((line, i) => (
-                <span key={i} className="block">
-                  {line}
-                </span>
-              ))}
-              {lastLine && <span className="block italic text-[#D9BC84]">{lastLine}</span>}
-            </h1>
-          )}
-
-          {banner.subheading && (
-            <p
-              className={`mt-4 sm:mt-5 text-white/90 font-sans ${
-                preview ? 'text-sm tracking-[0.08em]' : 'text-[12.5px] tracking-normal whitespace-nowrap sm:text-lg sm:tracking-[0.08em] md:whitespace-normal'
-              }`}
-            >
-              {banner.subheading}
-            </p>
-          )}
-
-          {features.length > 0 && (
-            <ul
-              className={`grid grid-cols-2 ${
-                preview ? 'mt-5 gap-x-4 gap-y-3 grid-cols-4 max-w-full' : 'mt-7 gap-y-5 max-w-[15rem] md:gap-x-4 md:gap-y-3 md:grid-cols-4 md:max-w-xl'
-              }`}
-            >
-              {features.map((label, i) => {
-                const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
-                return (
-                  <li
-                    key={`${label}-${i}`}
-                    className={`flex items-center ${
-                      preview
-                        ? 'gap-2.5 flex-col text-center'
-                        : 'flex-col text-center gap-2 px-2 even:border-l even:border-[#B99A63]/70 md:flex-row md:text-left md:gap-2.5 md:px-0 md:even:border-l-0'
-                    }`}
-                  >
-                    <span className="w-11 h-11 rounded-full border border-[#B99A63]/70 flex items-center justify-center shrink-0 bg-black/15">
-                      <Icon className="w-5 h-5 text-[#D9BC84]" strokeWidth={1.5} />
-                    </span>
-                    <span className="text-[12px] sm:text-xs leading-tight text-white/90 tracking-wide">{label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {(banner.buttonText1 || banner.buttonText2) && (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {banner.buttonText1 && (
-                <button
-                  type="button"
-                  onClick={() => go(banner.buttonLink1)}
-                  className={`bg-[#B99A63] hover:bg-[#C9AC78] text-[#17263D] uppercase tracking-[0.16em] inline-flex items-center gap-2 whitespace-nowrap transition-colors font-bold shadow-lg ${
-                    preview ? 'text-xs py-3.5 px-7' : 'text-sm py-4 px-10 rounded-full md:rounded-none md:py-3.5 md:px-9'
-                  }`}
-                >
-                  <span>{banner.buttonText1}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-              {banner.buttonText2 && (
-                <button
-                  type="button"
-                  onClick={() => go(banner.buttonLink2)}
-                  className="border border-white/70 text-white hover:bg-white hover:text-[#17263D] text-xs sm:text-sm uppercase tracking-[0.16em] py-3.5 px-7 transition-colors font-semibold"
-                >
-                  {banner.buttonText2}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+      <HeroText banner={banner} onNavigate={onNavigate} preview={preview} visibility={mobileText ? 'flex' : 'hidden md:flex'} />
     </div>
   );
 }
@@ -292,10 +314,17 @@ export function HeroBanner({ banners, loading, onNavigate }: HeroBannerProps) {
               if (isIncoming && e.target === e.currentTarget && e.propertyName === 'transform') finish(i);
             }}
           >
-            <HeroSlide banner={banner} onNavigate={onNavigate} eager={i === 0} />
+            <HeroSlide banner={banner} onNavigate={onNavigate} eager={i === 0} mobileText={!multi} />
           </div>
         );
       })}
+
+      {/* Phones: the text stays still while only the photos slide underneath. */}
+      {multi && (
+        <div className="absolute inset-0 z-[3] md:hidden pointer-events-none [&_button]:pointer-events-auto">
+          <HeroText banner={list[0]} onNavigate={onNavigate} />
+        </div>
+      )}
 
       {multi && (
         <div className="absolute z-20 bottom-5 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-8 flex items-center gap-2">
