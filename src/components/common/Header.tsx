@@ -10,6 +10,7 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
+  { label: 'Home', path: '/' },
   { label: 'Shop', path: '/shop' },
   { label: 'Contact Us', path: '/contact' },
   { label: 'Track Order', path: '/track-order' },
@@ -133,7 +134,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             </div>
 
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-              {[{ label: 'Home', path: '/' }, ...NAV_LINKS].map((link) => (
+              {NAV_LINKS.map((link) => (
                 <button
                   key={link.path}
                   onClick={() => go(link.path)}
