@@ -1,216 +1,143 @@
-import { Router } from 'express';
+import { Router, type Request, type Response, type NextFunction } from 'express';
 import type { Server as SocketIOServer } from 'socket.io';
-import { db, withTransaction } from '../db.ts';
+import { getDb, nowIso } from '../db.ts';
 import { type AuthedRequest, optionalAuth } from '../auth.ts';
 import {
+  countProducts,
   getAllProducts,
-  getAllCategories,
-  getAllCollections,
-  getHomepageBanners,
-  getWebsiteSettings,
-  getProductByIdOrSlug,
+  getBanners,
+  getHomepageReviews,
   getOrderByIdOrNumber,
-  getApprovedReviews,
+  getProductByIdOrSlug,
+  getWebsiteSettings,
+  mapReview,
 } from '../queries.ts';
+import type { Order } from '../../src/types/fabric.ts';
+
+type Handler = (req: AuthedRequest, res: Response, next: NextFunction) => Promise<unknown>;
+const wrap = (fn: Handler, fallbackMessage: string, status = 500) => (req: Request, res: Response, next: NextFunction) =>
+  fn(req as AuthedRequest, res, next).catch((err: any) => {
+    console.error(fallbackMessage, err);
+    res.status(err?.statusCode || status).json({ error: err?.statusCode ? err.message : fallbackMessage });
+  });
+
+function userError(message: string) {
+  const err: any = new Error(message);
+  err.statusCode = 400;
+  return err;
+}
+
+export const HOMEPAGE_PRODUCT_LIMIT = 10;
 
 export function createStorefrontRouter(io: SocketIOServer) {
   const router = Router();
 
-  // Storefront Bootstrap: loads all core data needed for initial page render
-  router.get('/bootstrap', (_req, res) => {
-    try {
-      const categories = getAllCategories();
-      const collections = getAllCollections();
-      const banners = getHomepageBanners();
-      const settings = getWebsiteSettings();
-      const featuredProducts = getAllProducts({ isFeatured: true, limit: 8 });
-      const newArrivals = getAllProducts({ isNewArrival: true, limit: 8 });
-      const bestSellers = getAllProducts({ isBestseller: true, limit: 8 });
-      const reviews = getApprovedReviews(12);
+  // Everything the homepage needs in one request.
+  router.get(
+    '/bootstrap',
+    wrap(async (_req, res) => {
+      const [banners, settings, homeProducts, totalProducts, reviews] = await Promise.all([
+        getBanners(true),
+        getWebsiteSettings(),
+        getAllProducts({ sortBy: 'display', limit: HOMEPAGE_PRODUCT_LIMIT }),
+        countProducts(),
+        getHomepageReviews(12),
+      ]);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ banners, settings, homeProducts, totalProducts, reviews });
+    }, 'Failed to load storefront data')
+  );
 
-      res.json({
-        categories,
-        collections,
-        banners,
-        settings,
-        featuredProducts,
-        newArrivals,
-        bestSellers,
-        reviews,
-      });
-    } catch (err: any) {
-      console.error('Storefront bootstrap error:', err);
-      res.status(500).json({ error: 'Failed to load storefront data' });
-    }
-  });
+  router.get(
+    '/products',
+    wrap(async (req, res) => {
+      const qs = req.query;
+      const num = (v: unknown) => (v === undefined || v === '' ? undefined : Number(v));
+      const filters = {
+        fabricType: qs.fabricType ? String(qs.fabricType) : undefined,
+        season: qs.season ? String(qs.season) : undefined,
+        occasion: qs.occasion ? String(qs.occasion) : undefined,
+        search: qs.search ? String(qs.search) : undefined,
+        isNewArrival: qs.isNewArrival === 'true' || undefined,
+        isBestseller: qs.isBestseller === 'true' || undefined,
+        isFeatured: qs.isFeatured === 'true' || undefined,
+        minPrice: num(qs.minPrice),
+        maxPrice: num(qs.maxPrice),
+      };
+      const page = Math.max(1, Number(qs.page) || 1);
+      const limit = Math.max(1, Math.min(60, Number(qs.limit) || 16));
+      const [total, products] = await Promise.all([
+        countProducts(filters),
+        getAllProducts({ ...filters, sortBy: qs.sortBy ? String(qs.sortBy) : 'display', limit, offset: (page - 1) * limit }),
+      ]);
+      res.json({ products, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) });
+    }, 'Failed to fetch products')
+  );
 
-  // Product listing with comprehensive filtering & sorting
-  router.get('/products', (req, res) => {
-    try {
-      const categorySlug = req.query.category ? String(req.query.category) : undefined;
-      const collectionSlug = req.query.collection ? String(req.query.collection) : undefined;
-      const fabricType = req.query.fabricType ? String(req.query.fabricType) : undefined;
-      const season = req.query.season ? String(req.query.season) : undefined;
-      const occasion = req.query.occasion ? String(req.query.occasion) : undefined;
-      const search = req.query.search ? String(req.query.search) : undefined;
-      const isNewArrival = req.query.isNewArrival === 'true';
-      const isBestseller = req.query.isBestseller === 'true';
-      const isFeatured = req.query.isFeatured === 'true';
-      const minPrice = req.query.minPrice !== undefined ? Number(req.query.minPrice) : undefined;
-      const maxPrice = req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : undefined;
-      const sortBy = req.query.sortBy ? String(req.query.sortBy) : 'newest';
-
-      const page = Math.max(1, Number(req.query.page) || 1);
-      const limit = Math.max(1, Math.min(60, Number(req.query.limit) || 16));
-      const offset = (page - 1) * limit;
-
-      // Total count query
-      const allMatching = getAllProducts({
-        categorySlug,
-        collectionSlug,
-        fabricType,
-        season,
-        occasion,
-        search,
-        isNewArrival: isNewArrival || undefined,
-        isBestseller: isBestseller || undefined,
-        isFeatured: isFeatured || undefined,
-        minPrice,
-        maxPrice,
-      });
-
-      const total = allMatching.length;
-      const totalPages = Math.ceil(total / limit) || 1;
-
-      const products = getAllProducts({
-        categorySlug,
-        collectionSlug,
-        fabricType,
-        season,
-        occasion,
-        search,
-        isNewArrival: isNewArrival || undefined,
-        isBestseller: isBestseller || undefined,
-        isFeatured: isFeatured || undefined,
-        minPrice,
-        maxPrice,
-        sortBy,
-        limit,
-        offset,
-      });
-
-      res.json({
-        products,
-        total,
-        page,
-        limit,
-        totalPages,
-      });
-    } catch (err: any) {
-      console.error('Products listing error:', err);
-      res.status(500).json({ error: 'Failed to fetch products' });
-    }
-  });
-
-  // Single Product Detail with related products
-  router.get('/products/:idOrSlug', (req, res) => {
-    try {
-      const product = getProductByIdOrSlug(req.params.idOrSlug);
-      if (!product) {
-        return res.status(404).json({ error: 'Fabric product not found' });
+  router.get(
+    '/products/:idOrSlug',
+    wrap(async (req, res) => {
+      const product = await getProductByIdOrSlug(req.params.idOrSlug);
+      if (!product || !product.isActive) return res.status(404).json({ error: 'Product not found' });
+      const db = await getDb();
+      const [related, reviewRows] = await Promise.all([
+        getAllProducts({ fabricType: product.fabricType, limit: 5 }),
+        db.all(
+          `SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 15`,
+          [product.id]
+        ),
+      ]);
+      let relatedProducts = related.filter((p) => p.id !== product.id);
+      if (relatedProducts.length < 4) {
+        const more = await getAllProducts({ sortBy: 'display', limit: 8 });
+        for (const p of more) {
+          if (relatedProducts.length >= 4) break;
+          if (p.id !== product.id && !relatedProducts.some((r) => r.id === p.id)) relatedProducts.push(p);
+        }
       }
-
-      // Fetch related products (same category or fabric type, excluding current)
-      const related = getAllProducts({
-        categoryId: product.categoryId,
-        limit: 5,
-      }).filter((p) => p.id !== product.id).slice(0, 4);
-
-      // Fetch product reviews
-      const reviews = db
-        .prepare(`SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 15`)
-        .all(product.id) as any[];
-
       res.json({
         product,
-        relatedProducts: related,
-        reviews: reviews.map((r) => ({
-          id: r.id,
-          productId: r.product_id,
-          productName: product.name,
-          userName: r.user_name,
-          userCity: r.user_city,
-          userEmail: r.user_email,
-          rating: r.rating,
-          reviewText: r.review_text,
-          status: r.status,
-          isFeatured: Boolean(r.is_featured),
-          createdAt: r.created_at,
-        })),
+        relatedProducts: relatedProducts.slice(0, 4),
+        reviews: reviewRows.map((r) => mapReview({ ...r, product_name: product.name })),
       });
-    } catch (err: any) {
-      console.error('Product detail error:', err);
-      res.status(500).json({ error: 'Failed to fetch product details' });
-    }
-  });
+    }, 'Failed to fetch product details')
+  );
 
-  // Validate coupon code
-  router.post('/coupons/validate', (req, res) => {
-    try {
+  router.post(
+    '/coupons/validate',
+    wrap(async (req, res) => {
       const { code, subtotal } = req.body || {};
-      if (!code || typeof code !== 'string') {
-        return res.status(400).json({ error: 'Please enter a coupon code' });
-      }
-
-      const cleanCode = code.trim().toUpperCase();
-      const coupon = db
-        .prepare(`SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1`)
-        .get(cleanCode) as any;
-
-      if (!coupon) {
-        return res.status(404).json({ error: 'Invalid or expired coupon code' });
-      }
-
+      if (!code || typeof code !== 'string') return res.status(400).json({ error: 'Please enter a coupon code' });
+      const db = await getDb();
+      const coupon = await db.get('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1', [code.trim().toUpperCase()]);
+      if (!coupon) return res.status(404).json({ error: 'Invalid or expired coupon code' });
       if (coupon.expires_at && new Date(coupon.expires_at).getTime() < Date.now()) {
         return res.status(400).json({ error: 'This coupon code has expired' });
       }
-
-      if (coupon.used_count >= coupon.usage_limit) {
+      if (Number(coupon.used_count) >= Number(coupon.usage_limit)) {
         return res.status(400).json({ error: 'Coupon code usage limit has been reached' });
       }
-
       const orderSubtotal = Number(subtotal || 0);
-      if (orderSubtotal < coupon.min_order_amount) {
+      if (orderSubtotal < Number(coupon.min_order_amount)) {
         return res.status(400).json({
-          error: `Minimum order amount of Rs. ${coupon.min_order_amount.toLocaleString()} required for this coupon`,
+          error: `Minimum order amount of Rs. ${Number(coupon.min_order_amount).toLocaleString()} required for this coupon`,
         });
       }
-
-      let discountAmount = 0;
-      if (coupon.discount_type === 'percentage') {
-        discountAmount = Math.round((orderSubtotal * coupon.discount_value) / 100);
-        if (coupon.max_discount && discountAmount > coupon.max_discount) {
-          discountAmount = coupon.max_discount;
-        }
-      } else {
-        discountAmount = Math.min(coupon.discount_value, orderSubtotal);
-      }
-
       res.json({
         valid: true,
         code: coupon.code,
         discountType: coupon.discount_type,
-        discountValue: coupon.discount_value,
-        discountAmount,
+        discountValue: Number(coupon.discount_value),
+        discountAmount: couponDiscount(coupon, orderSubtotal),
       });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message || 'Failed to validate coupon' });
-    }
-  });
+    }, 'Failed to validate coupon')
+  );
 
-  // Checkout and Order Placement
-  router.post('/checkout', optionalAuth, (req: AuthedRequest, res) => {
-    try {
+  // Place an order. Everything happens in one transaction so a failed order never half-saves.
+  router.post(
+    '/checkout',
+    optionalAuth,
+    wrap(async (req, res) => {
       const {
         customerName,
         customerEmail,
@@ -226,284 +153,188 @@ export function createStorefrontRouter(io: SocketIOServer) {
       } = req.body || {};
 
       if (!customerName || !customerPhone || !shippingAddress || !shippingCity || !shippingProvince) {
-        return res.status(400).json({
-          error: 'Please complete all required shipping fields (Name, Phone, Address, City, Province)',
-        });
+        throw userError('Please complete all required shipping fields (Name, Phone, Address, City, Province)');
       }
+      if (!Array.isArray(items) || items.length === 0) throw userError('Shopping cart is empty');
+      const method = ['cod', 'card', 'bank_transfer'].includes(paymentMethod) ? paymentMethod : 'cod';
 
-      if (!Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: 'Shopping cart is empty' });
-      }
+      const settings = await getWebsiteSettings();
+      const db = await getDb();
 
-      const settings = getWebsiteSettings();
-
-      const createdOrderId = withTransaction(() => {
-        let calculatedSubtotal = 0;
-        const resolvedItems: Array<{
-          productId: number;
-          productName: string;
-          productSku: string;
-          fabricType: string;
-          colorName: string;
-          colorHex: string;
-          quantity: number;
-          unitPrice: number;
-          totalPrice: number;
-          suitLength: string;
-          imageUrl: string;
-        }> = [];
-
+      const orderId = await db.tx(async (q) => {
+        let subtotal = 0;
+        const lines: any[] = [];
         for (const item of items) {
-          const product = db
-            .prepare(`SELECT * FROM products WHERE id = ? AND is_active = 1`)
-            .get(Number(item.productId)) as any;
-
-          if (!product) {
-            throw new Error(`Fabric product #${item.productId} is no longer available`);
+          const product = await q.get('SELECT * FROM products WHERE id = ? AND is_active = 1', [Number(item.productId)]);
+          if (!product) throw userError(`A product in your cart is no longer available. Please remove it and try again.`);
+          const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity) || 1)));
+          if (Number(product.stock_quantity) < qty) {
+            throw userError(`Only ${product.stock_quantity} piece(s) of "${product.name}" remain in stock`);
           }
-
-          const qty = Math.max(1, Math.min(20, Number(item.quantity) || 1));
-          if (product.stock_quantity < qty) {
-            throw new Error(`Only ${product.stock_quantity} suit(s) of "${product.name}" remain in stock`);
-          }
-
-          // Find product primary image
-          const primaryImg = db
-            .prepare(`SELECT image_url FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC LIMIT 1`)
-            .get(product.id) as { image_url: string } | undefined;
-
+          const img = await q.get<{ image_url: string }>(
+            'SELECT image_url FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC LIMIT 1',
+            [product.id]
+          );
           const unitPrice = Number(product.price);
-          const totalPrice = unitPrice * qty;
-          calculatedSubtotal += totalPrice;
-
-          resolvedItems.push({
-            productId: product.id,
-            productName: product.name,
-            productSku: product.sku,
-            fabricType: product.fabric_type,
-            colorName: String(item.colorName || 'Natural'),
-            colorHex: String(item.colorHex || '#17263D'),
-            quantity: qty,
+          subtotal += unitPrice * qty;
+          lines.push({
+            productId: Number(product.id),
+            name: product.name,
+            sku: product.sku,
+            fabric: product.fabric_type,
+            colorName: String(item.colorName || 'Natural').slice(0, 80),
+            colorHex: String(item.colorHex || '#17263D').slice(0, 20),
+            qty,
             unitPrice,
-            totalPrice,
-            suitLength: product.suit_length || '4.5 Meters Unstitched',
-            imageUrl: primaryImg?.image_url || '',
+            suitLength: product.suit_length || '',
+            imageUrl: img?.image_url || '',
           });
         }
 
-        // Coupon calculation
-        let discountAmount = 0;
-        let appliedCouponCode: string | null = null;
+        let discount = 0;
+        let appliedCoupon: string | null = null;
         if (couponCode && typeof couponCode === 'string') {
-          const cleanCode = couponCode.trim().toUpperCase();
-          const coupon = db
-            .prepare(`SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1`)
-            .get(cleanCode) as any;
-
-          if (coupon && (!coupon.expires_at || new Date(coupon.expires_at).getTime() >= Date.now())) {
-            if (calculatedSubtotal >= coupon.min_order_amount) {
-              if (coupon.discount_type === 'percentage') {
-                discountAmount = Math.round((calculatedSubtotal * coupon.discount_value) / 100);
-                if (coupon.max_discount && discountAmount > coupon.max_discount) {
-                  discountAmount = coupon.max_discount;
-                }
-              } else {
-                discountAmount = Math.min(coupon.discount_value, calculatedSubtotal);
-              }
-              appliedCouponCode = coupon.code;
-              db.prepare(`UPDATE coupons SET used_count = used_count + 1 WHERE id = ?`).run(coupon.id);
-            }
+          const coupon = await q.get('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1', [couponCode.trim().toUpperCase()]);
+          const valid =
+            coupon &&
+            (!coupon.expires_at || new Date(coupon.expires_at).getTime() >= Date.now()) &&
+            Number(coupon.used_count) < Number(coupon.usage_limit) &&
+            subtotal >= Number(coupon.min_order_amount);
+          if (valid) {
+            discount = couponDiscount(coupon, subtotal);
+            appliedCoupon = coupon.code;
+            await q.run('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?', [coupon.id]);
           }
         }
 
-        // Delivery calculation
-        const deliveryCharges =
-          calculatedSubtotal >= settings.freeDeliveryThreshold ? 0 : settings.flatDeliveryCharge;
+        const delivery = subtotal >= settings.freeDeliveryThreshold ? 0 : settings.flatDeliveryCharge;
+        const total = Math.max(0, subtotal - discount + delivery);
+        const now = nowIso();
+        const tempNumber = `TMP-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-        const totalAmount = Math.max(0, calculatedSubtotal - discountAmount + deliveryCharges);
-
-        // Generate Order Number: JB-2026-XXXX
-        const countRow = db.prepare(`SELECT COALESCE(MAX(id), 100) as maxId FROM orders`).get() as { maxId: number };
-        const orderNumber = `JB-2026-${1400 + countRow.maxId}`;
-
-        // Insert Order
-        const orderInsert = db
-          .prepare(
-            `INSERT INTO orders (
-              order_number, user_id, customer_name, customer_email, customer_phone,
-              shipping_address, shipping_city, shipping_province, shipping_postal_code, delivery_instructions,
-              subtotal, delivery_charges, discount_amount, total_amount, payment_method, payment_status,
-              order_status, coupon_code
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'placed', ?)`
-          )
-          .run(
-            orderNumber,
+        const id = await q.insert(
+          `INSERT INTO orders (
+            order_number, user_id, customer_name, customer_email, customer_phone,
+            shipping_address, shipping_city, shipping_province, shipping_postal_code, delivery_instructions,
+            subtotal, delivery_charges, discount_amount, total_amount, payment_method, payment_status,
+            order_status, coupon_code, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'placed', ?, ?, ?)`,
+          [
+            tempNumber,
             req.authUser?.id ?? null,
-            String(customerName).trim(),
-            String(customerEmail || '').trim(),
-            String(customerPhone).trim(),
-            String(shippingAddress).trim(),
-            String(shippingCity).trim(),
-            String(shippingProvince).trim(),
-            String(shippingPostalCode || '').trim(),
-            String(deliveryInstructions || '').trim(),
-            calculatedSubtotal,
-            deliveryCharges,
-            discountAmount,
-            totalAmount,
-            paymentMethod,
-            appliedCouponCode
-          );
-
-        const orderId = Number(orderInsert.lastInsertRowid);
-
-        // Insert Order Items and deduct inventory
-        const itemStmt = db.prepare(
-          `INSERT INTO order_items (
-            order_id, product_id, product_name, product_sku, fabric_type, color_name, color_hex,
-            quantity, unit_price, total_price, suit_length, image_url
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            String(customerName).trim().slice(0, 120),
+            String(customerEmail || '').trim().slice(0, 160),
+            String(customerPhone).trim().slice(0, 40),
+            String(shippingAddress).trim().slice(0, 500),
+            String(shippingCity).trim().slice(0, 80),
+            String(shippingProvince).trim().slice(0, 80),
+            String(shippingPostalCode || '').trim().slice(0, 20),
+            String(deliveryInstructions || '').trim().slice(0, 500),
+            subtotal,
+            delivery,
+            discount,
+            total,
+            method,
+            appliedCoupon,
+            now,
+            now,
+          ]
         );
+        // Order numbers are derived from the database id, so they can never collide.
+        await q.run('UPDATE orders SET order_number = ? WHERE id = ?', [`JB-${new Date().getFullYear()}-${10000 + id}`, id]);
 
-        for (const it of resolvedItems) {
-          itemStmt.run(
-            orderId,
-            it.productId,
-            it.productName,
-            it.productSku,
-            it.fabricType,
-            it.colorName,
-            it.colorHex,
-            it.quantity,
-            it.unitPrice,
-            it.totalPrice,
-            it.suitLength,
-            it.imageUrl
+        for (const l of lines) {
+          await q.run(
+            `INSERT INTO order_items (
+              order_id, product_id, product_name, product_sku, fabric_type, color_name, color_hex,
+              quantity, unit_price, total_price, suit_length, image_url
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [id, l.productId, l.name, l.sku, l.fabric, l.colorName, l.colorHex, l.qty, l.unitPrice, l.unitPrice * l.qty, l.suitLength, l.imageUrl]
           );
-
-          // Deduct stock
-          db.prepare(
-            `UPDATE products SET stock_quantity = MAX(0, stock_quantity - ?), updated_at = datetime('now') WHERE id = ?`
-          ).run(it.quantity, it.productId);
-
-          // Record inventory log
-          db.prepare(
-            `INSERT INTO inventory_logs (product_id, quantity_delta, reason, reference_order_id) VALUES (?, ?, ?, ?)`
-          ).run(it.productId, -it.quantity, `Customer Order #${orderNumber}`, orderId);
+          await q.run(
+            `UPDATE products SET stock_quantity = CASE WHEN stock_quantity > ? THEN stock_quantity - ? ELSE 0 END, updated_at = ? WHERE id = ?`,
+            [l.qty, l.qty, now, l.productId]
+          );
         }
-
-        return orderId;
+        return id;
       });
 
-      const order = getOrderByIdOrNumber(createdOrderId)!;
+      const order = (await getOrderByIdOrNumber(orderId))!;
       io.emit('order:created', order);
+      res.status(201).json({ success: true, order, orderNumber: order.orderNumber });
+    }, 'Checkout failed', 400)
+  );
 
-      res.status(201).json({
-        success: true,
-        order,
-        orderNumber: order.orderNumber,
-      });
-    } catch (err: any) {
-      console.error('Checkout error:', err);
-      res.status(400).json({ error: err.message || 'Checkout failed' });
-    }
-  });
-
-  // Order Tracking
-  router.get('/orders/track/:lookup', (req, res) => {
-    try {
+  router.get(
+    '/orders/track/:lookup',
+    wrap(async (req, res) => {
       const lookup = String(req.params.lookup || '').trim();
-      if (!lookup) {
-        return res.status(400).json({ error: 'Enter an order number, phone number, or email.' });
-      }
-
+      if (!lookup) return res.status(400).json({ error: 'Enter an order number, phone number, or email.' });
+      const db = await getDb();
       let order: Order | null = null;
       if (lookup.toUpperCase().startsWith('JB-')) {
-        order = getOrderByIdOrNumber(lookup.toUpperCase());
+        order = await getOrderByIdOrNumber(lookup.toUpperCase());
       } else if (lookup.includes('@')) {
-        const row = db.prepare(`SELECT id FROM orders WHERE LOWER(customer_email) = ? ORDER BY id DESC LIMIT 1`).get(lookup.toLowerCase()) as { id: number } | undefined;
-        order = row ? getOrderByIdOrNumber(row.id) : null;
+        const row = await db.get<{ id: number }>('SELECT id FROM orders WHERE LOWER(customer_email) = ? ORDER BY id DESC LIMIT 1', [lookup.toLowerCase()]);
+        order = row ? await getOrderByIdOrNumber(Number(row.id)) : null;
       } else {
         const digits = lookup.replace(/[^0-9]/g, '');
         if (digits.length >= 7) {
-          const rows = db.prepare(`SELECT id, customer_phone FROM orders ORDER BY id DESC`).all() as Array<{ id: number; customer_phone: string }>;
-          const lookupVariants = [digits, digits.startsWith('0') ? `92${digits.slice(1)}` : digits, digits.startsWith('92') ? `0${digits.slice(2)}` : digits];
-          const match = rows.find((row) => {
-            const storedDigits = String(row.customer_phone || '').replace(/[^0-9]/g, '');
-            return lookupVariants.some((variant) => storedDigits.endsWith(variant) || variant.endsWith(storedDigits));
-          });
-          order = match ? getOrderByIdOrNumber(match.id) : null;
+          const tail = digits.slice(-9);
+          const rows = await db.all<{ id: number; customer_phone: string }>(
+            'SELECT id, customer_phone FROM orders ORDER BY id DESC LIMIT 500'
+          );
+          const match = rows.find((r) => String(r.customer_phone || '').replace(/[^0-9]/g, '').endsWith(tail));
+          order = match ? await getOrderByIdOrNumber(Number(match.id)) : null;
         }
       }
-
-      if (!order) {
-        return res.status(404).json({ error: 'No order found for this order number, phone number, or email.' });
-      }
-
+      if (!order) return res.status(404).json({ error: 'No order found for this order number, phone number, or email.' });
       res.json({ order });
-    } catch (err: any) {
-      res.status(500).json({ error: 'Failed to look up order' });
-    }
-  });
+    }, 'Failed to look up order')
+  );
 
-  // Submit Customer Review
-  router.post('/reviews', (req, res) => {
-    try {
+  // Customer review submission — held for admin approval so only genuine reviews are shown.
+  router.post(
+    '/reviews',
+    wrap(async (req, res) => {
       const { productId, userName, userCity, userEmail, rating, reviewText } = req.body || {};
-      if (!productId || !userName || !rating || !reviewText) {
-        return res.status(400).json({ error: 'Please provide product, your name, rating, and review comments.' });
-      }
-
-      const numRating = Math.max(1, Math.min(5, Number(rating)));
-
-      const info = db
-        .prepare(
-          `INSERT INTO reviews (product_id, user_name, user_city, user_email, rating, review_text, status)
-           VALUES (?, ?, ?, ?, ?, ?, 'approved')`
-        )
-        .run(
-          Number(productId),
-          String(userName).trim(),
-          String(userCity || 'Lahore').trim(),
-          String(userEmail || '').trim(),
-          numRating,
-          String(reviewText).trim()
-        );
-
-      // Recalculate product rating average
-      const agg = db
-        .prepare(`SELECT AVG(rating) as avg_rating, COUNT(*) as cnt FROM reviews WHERE product_id = ? AND status = 'approved'`)
-        .get(Number(productId)) as { avg_rating: number; cnt: number };
-
-      if (agg) {
-        db.prepare(`UPDATE products SET rating_avg = ?, review_count = ? WHERE id = ?`).run(
-          Number(agg.avg_rating.toFixed(1)),
-          agg.cnt,
-          Number(productId)
-        );
-      }
-
+      if (!userName || !rating || !reviewText) throw userError('Please provide your name, rating, and review comments.');
+      const db = await getDb();
+      const id = await db.insert(
+        `INSERT INTO reviews (product_id, user_name, user_city, user_email, rating, review_text, status, is_featured, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
+        [
+          productId ? Number(productId) : null,
+          String(userName).trim().slice(0, 80),
+          String(userCity || '').trim().slice(0, 60),
+          String(userEmail || '').trim().slice(0, 160),
+          Math.max(1, Math.min(5, Math.round(Number(rating)))),
+          String(reviewText).trim().slice(0, 2000),
+          nowIso(),
+        ]
+      );
       res.status(201).json({
         success: true,
-        reviewId: info.lastInsertRowid,
-        message: 'Thank you! Your fabric review has been published.',
+        reviewId: id,
+        message: 'Thank you! Your review has been received and will appear once approved.',
       });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Failed to submit review' });
-    }
-  });
+    }, 'Failed to submit review', 400)
+  );
 
-  // Newsletter subscription
   router.post('/newsletter', (req, res) => {
     const { email } = req.body || {};
-    if (!email || !String(email).includes('@')) {
-      return res.status(400).json({ error: 'Please enter a valid email address.' });
-    }
-    res.json({
-      success: true,
-      message: 'Thank you for subscribing to JUTT BROTHERS luxury fabric previews and exclusive Eid drops.',
-    });
+    if (!email || !String(email).includes('@')) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    res.json({ success: true, message: 'Thank you for subscribing.' });
   });
 
   return router;
+}
+
+function couponDiscount(coupon: any, subtotal: number) {
+  if (coupon.discount_type === 'percentage') {
+    let d = Math.round((subtotal * Number(coupon.discount_value)) / 100);
+    if (coupon.max_discount && d > Number(coupon.max_discount)) d = Number(coupon.max_discount);
+    return d;
+  }
+  return Math.min(Number(coupon.discount_value), subtotal);
 }

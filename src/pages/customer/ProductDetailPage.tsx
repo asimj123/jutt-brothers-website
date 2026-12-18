@@ -76,7 +76,7 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
           setProduct(data.product);
           setRelatedProducts(data.relatedProducts || []);
           setReviews(data.reviews || []);
-          setSelectedImageIndex(0);
+          setSelectedImageIndex(Math.max(0, (data.product.images || []).findIndex((img) => img.isPrimary)));
           setSelectedColorIndex(0);
         }
       } catch (err) {
@@ -182,7 +182,7 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
         <button onClick={() => onNavigate('/shop')} className="hover:text-[#17263D]">Catalog</button>
         <span>/</span>
         <button
-          onClick={() => onNavigate(`/shop?category=${product.categoryId}`)}
+          onClick={() => onNavigate('/shop')}
           className="hover:text-[#17263D]"
         >
           {product.categoryName || product.fabricType}
@@ -648,7 +648,7 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
               </h3>
             </div>
             <button
-              onClick={() => onNavigate(`/shop?category=${product.categoryId}`)}
+              onClick={() => onNavigate('/shop')}
               className="text-xs uppercase tracking-wider text-[#B99A63] hover:underline font-semibold"
             >
               View More &rarr;

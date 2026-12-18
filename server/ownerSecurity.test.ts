@@ -1,114 +1,77 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 
 const tmpDb = path.join(os.tmpdir(), `jb-owner-sec-${process.pid}-${Date.now()}.sqlite`);
-const TEST_OWNER_PASS = `Verify-${crypto.randomInt(100000, 999999)}`;
+const START_PASSWORD = 'StartPass123';
 
 process.env.JB_DB_PATH = tmpDb;
-process.env.OWNER_EMAIL = 'asimj1234567@gmail.com';
-process.env.OWNER_VERIFICATION_PASSWORD_HASH = bcrypt.hashSync(TEST_OWNER_PASS, 8);
+delete process.env.DATABASE_URL;
+delete process.env.POSTGRES_URL;
+process.env.OWNER_EMAIL = 'owner@example.com';
+process.env.OWNER_VERIFICATION_PASSWORD_HASH = bcrypt.hashSync(START_PASSWORD, 4);
 process.env.JWT_SECRET = 'test-jwt-secret-key-for-unit-tests';
-process.env.CSRF_SECRET = 'test-csrf-secret-key-for-unit-tests';
 
-const { db, initSchema } = await import('./db.ts');
-const {
-  loginOwnerWithEmailAndPassword,
-  changeOwnerVerificationPassword,
-  getAuthorizedOwnerEmail,
-} = await import('./ownerSecurity.ts');
+const { getDb } = await import('./db.ts');
+const { loginOwnerWithEmailAndPassword, changeOwnerPassword, changeOwnerEmail, getAuthorizedOwnerEmail, validateAdminPassword } =
+  await import('./ownerSecurity.ts');
 
-initSchema();
+const ctx = { ipAddress: '127.0.0.1', userAgent: 'test' };
 
 test.after(() => {
-  try {
-    const defaultHash = bcrypt.hashSync('Admin123!', 10);
-    db.prepare('UPDATE owner_security SET password_hash = ? WHERE authorized_email = ?').run(defaultHash, 'asimj1234567@gmail.com');
-    db.prepare('UPDATE users SET password_hash = ? WHERE email = ?').run(defaultHash, 'asimj1234567@gmail.com');
-  } catch {
-    // ignore
-  }
-  try {
-    db.close();
-  } catch {
-    // ignore
-  }
   for (const suffix of ['', '-wal', '-shm']) {
-    const file = `${tmpDb}${suffix}`;
-    if (fs.existsSync(file)) fs.unlinkSync(file);
+    try {
+      fs.unlinkSync(tmpDb + suffix);
+    } catch {
+      /* ignore */
+    }
   }
 });
 
-test('Authorized owner email is restricted', () => {
-  assert.equal(getAuthorizedOwnerEmail(), 'asimj1234567@gmail.com');
+test('owner can log in with the seeded credentials', async () => {
+  await getDb();
+  const res = await loginOwnerWithEmailAndPassword({ email: 'OWNER@example.com', password: START_PASSWORD, ...ctx });
+  assert.ok(res.token);
+  assert.equal(res.user?.role, 'owner');
 });
 
-test('Rejects unauthorized email addresses without creating owner session', () => {
-  assert.throws(
-    () =>
-      loginOwnerWithEmailAndPassword({
-        email: 'intruder@example.com',
-        password: TEST_OWNER_PASS,
-        ipAddress: '127.0.0.1',
-        userAgent: 'TestSuite',
-      }),
-    (err: any) => err.statusCode === 403
-  );
+test('wrong password and unknown email are rejected with the same message', async () => {
+  await assert.rejects(loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: 'nope', ...ctx }), /Invalid admin email or password/);
+  await assert.rejects(loginOwnerWithEmailAndPassword({ email: 'other@example.com', password: START_PASSWORD, ...ctx }), /Invalid admin email or password/);
 });
 
-test('Rejects wrong password and does not provision owner', () => {
-  assert.throws(
-    () =>
-      loginOwnerWithEmailAndPassword({
-        email: 'asimj1234567@gmail.com',
-        password: 'wrong-password',
-        ipAddress: '127.0.0.1',
-        userAgent: 'TestSuite',
-      }),
-    (err: any) => err.statusCode === 401
-  );
+test('password rules are enforced', () => {
+  assert.ok(validateAdminPassword('short1'));
+  assert.ok(validateAdminPassword('lettersonly'));
+  assert.equal(validateAdminPassword('GoodPass99'), null);
 });
 
-test('Direct admin email + password login provisions owner session and supports password rotation', () => {
-  const authResult = loginOwnerWithEmailAndPassword({
-    email: 'asimj1234567@gmail.com',
-    password: TEST_OWNER_PASS,
-    ipAddress: '127.0.0.1',
-    userAgent: 'TestSuite',
-  });
-  assert.ok(authResult.token);
-  assert.equal(authResult.user?.email, 'asimj1234567@gmail.com');
-  assert.equal(authResult.user?.role, 'owner');
-
-  // Rotate admin password
-  const rotatedPass = 'RotatedOwnerSecret#2026';
-  changeOwnerVerificationPassword({
-    userId: authResult.user!.id,
-    currentPassword: TEST_OWNER_PASS,
-    newPassword: rotatedPass,
-    ipAddress: '127.0.0.1',
-  });
-
-  // Old password must fail
-  assert.throws(() =>
-    loginOwnerWithEmailAndPassword({
-      email: 'asimj1234567@gmail.com',
-      password: TEST_OWNER_PASS,
-      ipAddress: '127.0.0.1',
-      userAgent: 'TestSuite',
-    })
+test('password change requires the current password and persists', async () => {
+  const login = await loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: START_PASSWORD, ...ctx });
+  const userId = login.user!.id;
+  await assert.rejects(changeOwnerPassword({ userId, currentPassword: 'wrong', newPassword: 'NewPass456' }), /incorrect/);
+  await assert.rejects(
+    changeOwnerPassword({ userId, currentPassword: START_PASSWORD, newPassword: 'NewPass456', confirmPassword: 'Mismatch1' }),
+    /do not match/
   );
+  await changeOwnerPassword({ userId, currentPassword: START_PASSWORD, newPassword: 'NewPass456', confirmPassword: 'NewPass456' });
+  await assert.rejects(loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: START_PASSWORD, ...ctx }));
+  const again = await loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: 'NewPass456', ...ctx });
+  assert.ok(again.token);
 
-  // Rotated password succeeds directly
-  const rotatedAuth = loginOwnerWithEmailAndPassword({
-    email: 'asimj1234567@gmail.com',
-    password: rotatedPass,
-    ipAddress: '127.0.0.1',
-    userAgent: 'TestSuite',
-  });
-  assert.equal(rotatedAuth.user?.email, 'asimj1234567@gmail.com');
+  const db = await getDb();
+  const row = await db.get<{ password_hash: string }>('SELECT password_hash FROM owner_security WHERE id = 1');
+  assert.ok(row && row.password_hash.startsWith('$2'), 'password stored as a bcrypt hash');
+});
+
+test('email change takes effect for the next login', async () => {
+  const login = await loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: 'NewPass456', ...ctx });
+  await changeOwnerEmail({ userId: login.user!.id, currentPassword: 'NewPass456', newEmail: 'Boss@Example.com' });
+  assert.equal(await getAuthorizedOwnerEmail(), 'boss@example.com');
+  await assert.rejects(loginOwnerWithEmailAndPassword({ email: 'owner@example.com', password: 'NewPass456', ...ctx }));
+  const res = await loginOwnerWithEmailAndPassword({ email: 'boss@example.com', password: 'NewPass456', ...ctx });
+  assert.ok(res.token);
 });

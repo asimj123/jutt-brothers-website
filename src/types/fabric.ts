@@ -78,6 +78,7 @@ export interface Product {
   isBestseller: boolean;
   isFeatured: boolean;
   isActive: boolean;
+  sortOrder?: number;
   stockQuantity: number;
   washingInstructions: string;
   seoTitle?: string;
@@ -214,7 +215,7 @@ export interface Coupon {
 
 export interface Review {
   id: number;
-  productId: number;
+  productId: number | null;
   productName?: string;
   userName: string;
   userCity: string;
@@ -231,6 +232,7 @@ export interface HomepageBanner {
   eyebrow: string;
   heading: string;
   subheading: string;
+  features: string[];
   buttonText1: string;
   buttonLink1: string;
   buttonText2: string;
@@ -243,6 +245,7 @@ export interface HomepageBanner {
   desktopZoom?: number;
   mobileZoom?: number;
   overlayOpacity?: number;
+  isPrimary: boolean;
   sortOrder: number;
   isActive: boolean;
 }
@@ -256,6 +259,7 @@ export interface WebsiteSettings {
   customerService: string;
   email: string;
   address: string;
+  businessHours: string;
   announcementText: string;
   announcementEnabled: boolean;
   freeDeliveryThreshold: number;

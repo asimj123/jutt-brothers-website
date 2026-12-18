@@ -10,7 +10,7 @@ interface AdminLoginPageProps {
 
 export function AdminLoginPage({ onSuccess, onNavigateHome }: AdminLoginPageProps) {
   const { adminLogin } = useAuth();
-  const [email, setEmail] = useState('asimj1234567@gmail.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,7 +41,7 @@ export function AdminLoginPage({ onSuccess, onNavigateHome }: AdminLoginPageProp
             </span>
           </div>
           <p className="text-xs text-[#736B5E]">
-            Direct owner access. No OTP required.
+            For store administrators only.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export function AdminLoginPage({ onSuccess, onNavigateHome }: AdminLoginPageProp
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="asimj1234567@gmail.com"
+                placeholder="admin@example.com"
                 className="w-full p-2.5 pl-8 bg-[#F8F5EF] border border-[#EEE9DF] rounded-md focus:outline-none focus:border-[#B99A63] font-medium text-[#17263D]"
               />
               <Mail className="w-3.5 h-3.5 text-[#A0988A] absolute left-2.5 top-3" />

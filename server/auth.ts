@@ -1,12 +1,16 @@
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
-import { db } from './db.ts';
+import { getDb, getPersistentSecret } from './db.ts';
 
-const RUNTIME_JWT_SECRET = crypto.randomBytes(48).toString('hex');
-function getJwtSecret(): string {
-  return process.env.JWT_SECRET?.trim() || RUNTIME_JWT_SECRET;
+let cachedSecret: string | null = null;
+/** JWT_SECRET from the environment, otherwise a random secret stored once in the database
+ *  (so every server instance signs and verifies with the same key). */
+async function getJwtSecret(): Promise<string> {
+  const env = process.env.JWT_SECRET?.trim();
+  if (env && env !== 'REPLACE_WITH_LONG_RANDOM_SECRET') return env;
+  if (!cachedSecret) cachedSecret = await getPersistentSecret('jwt_secret');
+  return cachedSecret;
 }
 
 export const SESSION_COOKIE_NAME = 'jb_session';
@@ -89,12 +93,12 @@ export function clearAuthCookies(req: Request, res: Response) {
   res.clearCookie(SESSION_COOKIE_NAME, { path: '/', sameSite, secure });
 }
 
-export function signAuthToken(payload: AuthTokenPayload, expiresInSeconds = 60 * 60 * 24 * 7): string {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: expiresInSeconds });
+export async function signAuthToken(payload: AuthTokenPayload, expiresInSeconds = 60 * 60 * 24 * 7): Promise<string> {
+  return jwt.sign(payload, await getJwtSecret(), { expiresIn: expiresInSeconds });
 }
 
-export function verifyAuthToken(token: string): AuthTokenPayload {
-  return jwt.verify(token, getJwtSecret()) as AuthTokenPayload;
+export async function verifyAuthToken(token: string): Promise<AuthTokenPayload> {
+  return jwt.verify(token, await getJwtSecret()) as AuthTokenPayload;
 }
 
 export function extractTokenFromRequest(req: Request): string | null {
@@ -175,20 +179,19 @@ export function verifyCsrfMiddleware(req: Request, res: Response, next: NextFunc
   });
 }
 
-export function loadUserAuthContext(userId: number, tokenId: string) {
-  const user = db.prepare(`SELECT id, name, email, phone, role FROM users WHERE id = ?`).get(userId) as any;
+export async function loadUserAuthContext(userId: number, tokenId: string) {
+  const db = await getDb();
+  const user = await db.get('SELECT id, name, email, phone, role FROM users WHERE id = ?', [userId]);
   if (!user) return null;
-
-  const session = db
-    .prepare(`SELECT is_revoked, expires_at FROM user_sessions WHERE token_id = ?`)
-    .get(tokenId) as { is_revoked: number; expires_at: string } | undefined;
-
-  if (!session || session.is_revoked === 1 || new Date(session.expires_at).getTime() < Date.now()) {
+  const session = await db.get<{ is_revoked: number; expires_at: string }>(
+    'SELECT is_revoked, expires_at FROM user_sessions WHERE token_id = ?',
+    [tokenId]
+  );
+  if (!session || Number(session.is_revoked) === 1 || new Date(session.expires_at).getTime() < Date.now()) {
     return null;
   }
-
   return {
-    id: user.id,
+    id: Number(user.id),
     name: user.name,
     email: user.email,
     phone: user.phone || '',
@@ -197,35 +200,39 @@ export function loadUserAuthContext(userId: number, tokenId: string) {
   };
 }
 
-export function optionalAuth(req: AuthedRequest, _res: Response, next: NextFunction) {
+async function resolveAuth(req: AuthedRequest) {
   const token = extractTokenFromRequest(req);
-  if (!token) return next();
+  if (!token) return { status: 'missing' as const };
   try {
-    const payload = verifyAuthToken(token);
-    const ctx = loadUserAuthContext(payload.userId, payload.tokenId);
-    if (ctx) req.authUser = ctx;
+    const payload = await verifyAuthToken(token);
+    const ctx = await loadUserAuthContext(payload.userId, payload.tokenId);
+    return ctx ? { status: 'ok' as const, ctx } : { status: 'expired' as const };
   } catch {
-    // Ignore invalid token
+    return { status: 'invalid' as const };
   }
-  next();
+}
+
+export function optionalAuth(req: AuthedRequest, _res: Response, next: NextFunction) {
+  resolveAuth(req)
+    .then((r) => {
+      if (r.status === 'ok') req.authUser = r.ctx;
+      next();
+    })
+    .catch(next);
 }
 
 export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
-  const token = extractTokenFromRequest(req);
-  if (!token) {
-    return res.status(401).json({ error: 'Sign in required' });
-  }
-  try {
-    const payload = verifyAuthToken(token);
-    const ctx = loadUserAuthContext(payload.userId, payload.tokenId);
-    if (!ctx) {
-      return res.status(401).json({ error: 'Session expired or invalidated' });
-    }
-    req.authUser = ctx;
-    next();
-  } catch {
-    return res.status(401).json({ error: 'Invalid authentication session' });
-  }
+  resolveAuth(req)
+    .then((r) => {
+      if (r.status === 'ok') {
+        req.authUser = r.ctx;
+        return next();
+      }
+      const message =
+        r.status === 'missing' ? 'Sign in required' : r.status === 'expired' ? 'Session expired. Please sign in again.' : 'Invalid authentication session';
+      res.status(401).json({ error: message });
+    })
+    .catch(next);
 }
 
 export function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction) {

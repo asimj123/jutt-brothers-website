@@ -1,22 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
-import type {
-  Category,
-  Collection,
-  HomepageBanner,
-  Product,
-  Review,
-  WebsiteSettings,
-} from '../types/fabric';
+import type { HomepageBanner, Product, Review, WebsiteSettings } from '../types/fabric';
 
 interface StorefrontContextValue {
-  categories: Category[];
-  collections: Collection[];
   banners: HomepageBanner[];
   settings: WebsiteSettings | null;
-  featuredProducts: Product[];
-  newArrivals: Product[];
-  bestSellers: Product[];
+  /** The (up to 10) products shown on the homepage, in the admin's display order. */
+  homeProducts: Product[];
+  totalProducts: number;
+  /** Reviews the admin marked "Show on homepage". */
   reviews: Review[];
   loading: boolean;
   refreshBootstrap: () => Promise<void>;
@@ -29,13 +21,10 @@ interface StorefrontContextValue {
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
 
 export function StorefrontProvider({ children }: { children: React.ReactNode }) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
   const [banners, setBanners] = useState<HomepageBanner[]>([]);
   const [settings, setSettings] = useState<WebsiteSettings | null>(null);
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
-  const [bestSellers, setBestSellers] = useState<Product[]>([]);
+  const [homeProducts, setHomeProducts] = useState<Product[]>([]);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -44,16 +33,13 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
   const refreshBootstrap = useCallback(async () => {
     try {
       const data = await apiRequest<any>('/api/storefront/bootstrap');
-      setCategories(data.categories || []);
-      setCollections(data.collections || []);
       setBanners(data.banners || []);
       setSettings(data.settings || null);
-      setFeaturedProducts(data.featuredProducts || []);
-      setNewArrivals(data.newArrivals || []);
-      setBestSellers(data.bestSellers || []);
+      setHomeProducts(data.homeProducts || []);
+      setTotalProducts(Number(data.totalProducts || 0));
       setReviews(data.reviews || []);
     } catch (err) {
-      console.error('Failed to load storefront bootstrap data:', err);
+      console.error('Failed to load storefront data:', err);
     } finally {
       setLoading(false);
     }
@@ -66,13 +52,10 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
   return (
     <StorefrontContext.Provider
       value={{
-        categories,
-        collections,
         banners,
         settings,
-        featuredProducts,
-        newArrivals,
-        bestSellers,
+        homeProducts,
+        totalProducts,
         reviews,
         loading,
         refreshBootstrap,

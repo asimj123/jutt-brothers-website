@@ -13,13 +13,14 @@ import {
 import { BrandLogo } from './BrandLogo';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { apiRequest } from '../../utils/api';
+import { formatPkr } from '../../utils/fabricEngine';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
-  const { settings, categories } = useStorefront();
+  const { settings, setIsSearchOpen } = useStorefront();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,9 +44,9 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#17263D] text-[#EEE9DF] border-t border-[#B99A63]/30 pt-16 pb-10">
+    <footer className="bg-[#17263D] text-[#EEE9DF] border-t border-[#B99A63]/30 pt-12 sm:pt-16 pb-10">
       {/* 1. Value Proposition Pillars */}
-      <div className="max-w-7xl mx-auto px-6 mb-16 pb-12 border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-6 mb-12 sm:mb-16 pb-10 sm:pb-12 border-b border-white/10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
           <div className="flex items-center gap-4 justify-center md:justify-start">
             <div className="w-12 h-12 rounded-full bg-[#B99A63]/15 border border-[#B99A63]/40 flex items-center justify-center shrink-0">
@@ -70,7 +71,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 FREE NATIONWIDE DELIVERY
               </h5>
               <p className="text-xs text-[#C8BCA8] mt-0.5">
-                On all orders above Rs. 5,000 via TCS and Leopards Courier.
+                On all orders above {formatPkr(settings?.freeDeliveryThreshold ?? 5000)}.
               </p>
             </div>
           </div>
@@ -92,7 +93,7 @@ export function Footer({ onNavigate }: FooterProps) {
       </div>
 
       {/* 2. Main Footer Columns */}
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-16">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-12 sm:mb-16">
         {/* Brand identity & story */}
         <div className="lg:col-span-2 space-y-4">
           <BrandLogo variant="stacked" theme="light" size="lg" className="items-start text-left" />
@@ -103,41 +104,52 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="pt-2 text-xs space-y-2 text-[#C8BCA8]">
             <div className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-[#B99A63] shrink-0 mt-0.5" />
-              <span>{settings?.address || 'JB Luxury Flagship, M.M. Alam Road, Gulberg III, Lahore, Pakistan'}</span>
+              <span>{settings?.address}</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Phone className="w-4 h-4 text-[#B99A63] shrink-0" />
-              <span>{settings?.phone || '+92 300 8472911'} (Call / WhatsApp)</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#B99A63] shrink-0" />
-              <span>{settings?.email || 'concierge@juttbrothers.com'}</span>
-            </div>
+            {settings?.phone && (
+              <a href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`} className="flex items-center gap-2.5 hover:text-white">
+                <Phone className="w-4 h-4 text-[#B99A63] shrink-0" />
+                <span>Phone: {settings.phone}</span>
+              </a>
+            )}
+            {settings?.whatsapp && (
+              <a
+                href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 hover:text-white"
+              >
+                <Phone className="w-4 h-4 text-[#B99A63] shrink-0" />
+                <span>WhatsApp: {settings.whatsapp}</span>
+              </a>
+            )}
+            {settings?.customerService && settings.customerService !== settings.phone && (
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#B99A63] shrink-0" />
+                <span>Customer Service: {settings.customerService}</span>
+              </div>
+            )}
+            {settings?.email && (
+              <a href={`mailto:${settings.email}`} className="flex items-center gap-2.5 hover:text-white break-all">
+                <Mail className="w-4 h-4 text-[#B99A63] shrink-0" />
+                <span>{settings.email}</span>
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Fabric Collections */}
+        {/* Shop */}
         <div>
-          <h4 className="font-serif text-xs uppercase tracking-[0.2em] text-[#B99A63] font-bold mb-4">
-            Fabric Catalog
-          </h4>
-          <ul className="space-y-2 text-xs text-[#C8BCA8]">
-            {categories.slice(0, 6).map((cat) => (
-              <li key={cat.id}>
-                <button
-                  onClick={() => onNavigate(`/shop?category=${cat.slug}`)}
-                  className="hover:text-white transition-colors"
-                >
-                  {cat.name}
-                </button>
-              </li>
-            ))}
+          <h4 className="font-serif text-xs uppercase tracking-[0.2em] text-[#B99A63] font-bold mb-4">Shop</h4>
+          <ul className="space-y-2.5 text-xs text-[#C8BCA8]">
             <li>
-              <button
-                onClick={() => onNavigate('/shop')}
-                className="text-[#B99A63] hover:underline"
-              >
-                Browse All Fabrics &rarr;
+              <button onClick={() => onNavigate('/shop')} className="hover:text-white transition-colors">
+                All Products
+              </button>
+            </li>
+            <li>
+              <button onClick={() => setIsSearchOpen(true)} className="hover:text-white transition-colors">
+                Search Products
               </button>
             </li>
           </ul>
@@ -172,11 +184,6 @@ export function Footer({ onNavigate }: FooterProps) {
             <li>
               <button onClick={() => onNavigate('/return-policy')} className="hover:text-white transition-colors">
                 7-Day Exchange Policy
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/admin')} className="text-[#B99A63]/80 hover:text-[#B99A63] transition-colors">
-                Owner & Staff Portal
               </button>
             </li>
           </ul>
@@ -225,10 +232,10 @@ export function Footer({ onNavigate }: FooterProps) {
             </span>
             <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#C8BCA8]">
               <span className="px-2 py-1 bg-white/10 rounded">Cash on Delivery</span>
-              <span className="px-2 py-1 bg-white/10 rounded">Visa / Master</span>
-              <span className="px-2 py-1 bg-white/10 rounded">Meezan Bank</span>
-              <span className="px-2 py-1 bg-white/10 rounded">JazzCash</span>
-              <span className="px-2 py-1 bg-white/10 rounded">EasyPaisa</span>
+              <span className="px-2 py-1 bg-white/10 rounded">Bank Transfer</span>
+              {settings?.bankDetails?.bankName && (
+                <span className="px-2 py-1 bg-white/10 rounded">{settings.bankDetails.bankName}</span>
+              )}
             </div>
           </div>
         </div>
@@ -236,10 +243,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
       {/* 3. Bottom Legal & Copyright Bar */}
       <div className="max-w-7xl mx-auto px-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8F8778]">
-        <div>
-          &copy; {new Date().getFullYear()} JUTT BROTHERS Luxury Textiles. All Rights Reserved.
+        <div className="text-center sm:text-left">
+          &copy; {new Date().getFullYear()} {settings?.siteName || 'JUTT BROTHERS'}. All Rights Reserved.
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <button onClick={() => onNavigate('/privacy-policy')} className="hover:text-white transition-colors">
             Privacy Policy
           </button>

@@ -25,7 +25,7 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
   const activeColor = colors[selectedColorIndex] || colors[0];
 
   const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
-  const secondaryImage = product.images?.[1] || primaryImage;
+  const secondaryImage = product.images?.find((img) => img !== primaryImage) || primaryImage;
 
   const currentDisplayImage =
     isHovered && secondaryImage ? secondaryImage.imageUrl : primaryImage?.imageUrl;
@@ -50,91 +50,115 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
     toggleWishlist(product.id);
   };
 
-  // 1. Reference 2-column horizontal split card (Signature JUTT BROTHERS layout)
+  // 1. Horizontal card: image on the left, details on the right (homepage & shop).
   if (layout === 'reference') {
+    const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price);
     return (
       <div
         onClick={() => onNavigate(`/product/${product.slug || product.id}`)}
-        className="group bg-white border border-[#EEE9DF] hover:border-[#17263D]/40 transition-all duration-300 hover:shadow-lg cursor-pointer flex flex-col sm:flex-row overflow-hidden"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="group h-full bg-white rounded-xl border border-[#EEE9DF] hover:border-[#B99A63]/50 transition-all duration-300 hover:shadow-lg cursor-pointer flex flex-row overflow-hidden"
       >
-        {/* Left Half: Product Image */}
-        <div className="relative w-full sm:w-1/2 aspect-square sm:aspect-auto overflow-hidden bg-[#F8F5EF] shrink-0 min-h-[220px]">
+        {/* Image */}
+        <div className="relative w-[42%] sm:w-1/2 shrink-0 aspect-[4/5] sm:aspect-square overflow-hidden bg-[#F1ECE3] self-stretch">
           <img
             src={currentDisplayImage}
             alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             loading="lazy"
+            onError={(e) => {
+              // A dead image link shows the plain background instead of a broken-image icon.
+              e.currentTarget.style.visibility = 'hidden';
+            }}
+            onLoad={(e) => {
+              e.currentTarget.style.visibility = 'visible';
+            }}
           />
-
-          {badge && (
-            <span
-              className={`absolute top-3 left-3 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm shadow-sm ${
-                badge.type === 'gold'
-                  ? 'bg-[#B99A63] text-[#17263D]'
-                  : badge.type === 'navy'
-                  ? 'bg-[#17263D] text-white'
-                  : 'bg-emerald-800 text-white'
-              }`}
-            >
-              {badge.label}
-            </span>
-          )}
+          <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col items-start gap-1">
+            {badge && (
+              <span
+                className={`text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm shadow-sm ${
+                  badge.type === 'gold'
+                    ? 'bg-[#B99A63] text-[#17263D]'
+                    : badge.type === 'navy'
+                    ? 'bg-[#17263D] text-white'
+                    : 'bg-emerald-800 text-white'
+                }`}
+              >
+                {badge.label}
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Right Half: Warm Ivory Container with Details */}
-        <div className="w-full sm:w-1/2 bg-[#F8F5EF] p-5 sm:p-6 flex flex-col justify-between text-left">
-          <div>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-serif text-base sm:text-lg font-bold text-[#17263D] leading-snug group-hover:text-[#B99A63] transition-colors">
-                  {product.name}
-                </h3>
-                <p className="text-xs text-[#736B5E] mt-1 font-sans">
-                  {activeColor?.colorName || product.fabricType}
-                </p>
-              </div>
-
-              {/* Wishlist Heart Icon */}
-              <button
-                onClick={handleWishlistClick}
-                className="p-1 text-[#17263D] hover:opacity-70 transition-opacity shrink-0"
-                aria-label="Wishlist"
-              >
-                <Heart className={`w-4 h-4 sm:w-5 sm:h-5 stroke-[1.5] ${isWishlisted ? 'fill-[#17263D]' : ''}`} />
-              </button>
-            </div>
-
-            {/* Price */}
-            <div className="mt-4 sm:mt-6">
-              <span className="font-bold text-base sm:text-lg text-[#17263D] font-sans">
-                {formatPkr(product.price)}
+        {/* Details */}
+        <div className="flex-1 min-w-0 p-3 sm:p-5 flex flex-col text-left">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#B99A63] truncate">
+              {product.fabricType}
+            </span>
+            {product.ratingAvg > 0 && (
+              <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] sm:text-xs font-semibold text-[#17263D]">
+                <span className="text-[#B99A63]">★</span>
+                {product.ratingAvg.toFixed(1)}
+                {product.reviewCount > 0 && <span className="font-normal text-[#8A8275]">({product.reviewCount})</span>}
               </span>
-              {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-xs text-[#A0988A] line-through ml-2 font-sans">
-                  {formatPkr(product.originalPrice)}
-                </span>
-              )}
-            </div>
+            )}
           </div>
 
-          {/* Add to Cart Button */}
-          <div className="mt-5 sm:mt-6">
-            <button
-              onClick={handleQuickAdd}
-              className="w-full bg-[#17263D] hover:bg-[#223755] text-white text-xs sm:text-sm py-2.5 px-4 font-medium flex items-center justify-center gap-2 transition-colors shadow-sm"
-            >
-              {isAddedRecently ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Added to Cart</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-                  <span>Add to Cart</span>
-                </>
+          <h3 className="mt-1.5 font-serif text-[15px] sm:text-lg font-bold text-[#17263D] leading-snug line-clamp-2 group-hover:text-[#B99A63] transition-colors">
+            {product.name}
+          </h3>
+          {product.suitLength && (
+            <p className="mt-1 text-[11px] sm:text-xs text-[#736B5E] line-clamp-1">{product.suitLength}</p>
+          )}
+
+          {colors.length > 0 && (
+            <div className="mt-2.5 sm:mt-3 flex items-center gap-1.5 flex-wrap">
+              {colors.slice(0, 6).map((c, i) => (
+                <button
+                  key={c.id || i}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedColorIndex(i);
+                  }}
+                  title={c.colorName}
+                  aria-label={c.colorName}
+                  className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full border transition-all ${
+                    selectedColorIndex === i ? 'ring-2 ring-[#B99A63] ring-offset-1 border-white' : 'border-black/20 hover:scale-110'
+                  }`}
+                  style={{ backgroundColor: c.colorHex }}
+                />
+              ))}
+              {colors.length > 6 && <span className="text-[10px] text-[#8A8275]">+{colors.length - 6}</span>}
+            </div>
+          )}
+
+          <div className="mt-auto pt-3">
+            <div className="flex items-baseline flex-wrap gap-x-2">
+              <span className="font-serif text-lg sm:text-xl font-bold text-[#17263D]">{formatPkr(product.price)}</span>
+              {hasDiscount && (
+                <span className="text-[11px] sm:text-xs text-[#A0988A] line-through">{formatPkr(product.originalPrice!)}</span>
               )}
-            </button>
+            </div>
+            <div className="mt-2.5 sm:mt-3 flex items-center gap-2">
+              <button
+                onClick={handleQuickAdd}
+                className="flex-1 min-w-0 bg-[#17263D] hover:bg-[#223755] text-white text-[11px] sm:text-sm py-2 sm:py-2.5 px-2 sm:px-3 rounded-md font-medium flex items-center justify-center gap-1.5 transition-colors"
+              >
+                {isAddedRecently ? <Check className="w-4 h-4 shrink-0" /> : <ShoppingBag className="w-4 h-4 shrink-0 stroke-[1.5]" />}
+                <span className="truncate">{isAddedRecently ? 'Added' : 'Add to Cart'}</span>
+              </button>
+              <button
+                onClick={handleQuickView}
+                className="shrink-0 p-2 sm:p-2.5 border border-[#EEE9DF] rounded-md text-[#17263D] hover:bg-[#F8F5EF]"
+                title="Quick view"
+                aria-label="Quick view"
+              >
+                <Eye className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -307,19 +331,6 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
           )}
         </div>
 
-        {/* Wishlist Button */}
-        <button
-          onClick={handleWishlistClick}
-          className={`absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all z-10 ${
-            isWishlisted
-              ? 'bg-[#17263D] text-[#B99A63]'
-              : 'bg-white/80 text-[#252525] hover:text-[#B99A63] hover:bg-white'
-          }`}
-          aria-label="Toggle Wishlist"
-        >
-          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-        </button>
-
         {/* Quick View and Quick Add Floating Overlay on desktop hover */}
         <div className="absolute inset-x-3 bottom-3 hidden sm:flex items-center gap-2 translate-y-6 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-10">
           <button
@@ -343,13 +354,16 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
       <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 text-left">
         <div>
           <div className="flex items-center justify-between text-[11px] text-[#736B5E] mb-1">
-            <span className="font-semibold uppercase tracking-wider text-[#B99A63]">
+            <span className="font-semibold uppercase tracking-wider text-[#B99A63] truncate">
               {product.fabricType}
             </span>
-            <div className="flex items-center gap-1 text-[#B99A63] text-[11px]">
-              <span>★</span>
-              <span className="font-semibold text-[#17263D]">{product.ratingAvg || 4.9}</span>
-            </div>
+            {product.ratingAvg > 0 && (
+              <div className="flex items-center gap-1 text-[#B99A63] text-[11px] shrink-0" title={`${product.ratingAvg.toFixed(1)} out of 5`}>
+                <span>★</span>
+                <span className="font-semibold text-[#17263D]">{product.ratingAvg.toFixed(1)}</span>
+                {product.reviewCount > 0 && <span className="text-[#A0988A]">({product.reviewCount})</span>}
+              </div>
+            )}
           </div>
 
           <h3 className="font-serif text-sm sm:text-base font-bold text-[#17263D] group-hover:text-[#B99A63] transition-colors line-clamp-1">

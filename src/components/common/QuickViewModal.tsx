@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, ShoppingBag, Heart, Check, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useCart } from '../../contexts/CartContext';
@@ -14,10 +14,16 @@ export function QuickViewModal({ onNavigate }: QuickViewModalProps) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(() =>
+    Math.max(0, (quickViewProduct?.images || []).findIndex((img) => img.isPrimary))
+  );
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    setSelectedImageIndex(Math.max(0, (quickViewProduct?.images || []).findIndex((img) => img.isPrimary)));
+  }, [quickViewProduct]);
 
   if (!quickViewProduct) return null;
 

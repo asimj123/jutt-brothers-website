@@ -1,10 +1,7 @@
-import { db } from './db.ts';
+import { getDb, DEFAULT_HERO_FEATURES, type Queryable } from './db.ts';
 import type {
-  Category,
-  Collection,
   HomepageBanner,
   Order,
-  OrderItem,
   Product,
   ProductColor,
   ProductImage,
@@ -13,21 +10,63 @@ import type {
   WebsiteSettings,
 } from '../src/types/fabric.ts';
 
-export function sanitizeProduct(row: any): Product {
-  const colors = db
-    .prepare(`SELECT id, product_id as productId, color_name as colorName, color_hex as colorHex, in_stock as inStock FROM product_colors WHERE product_id = ?`)
-    .all(row.id) as unknown as ProductColor[];
+const PRODUCT_SELECT = `
+  SELECT p.*, c.name AS category_name, col.name AS collection_name
+  FROM products p
+  LEFT JOIN categories c ON c.id = p.category_id
+  LEFT JOIN collections col ON col.id = p.collection_id
+`;
 
-  const images = db
-    .prepare(`SELECT id, product_id as productId, image_url as imageUrl, label, is_primary as isPrimary, sort_order as sortOrder, alt_text as altText FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC`)
-    .all(row.id) as unknown as ProductImage[];
+/** Loads colours + images for many products in two queries. */
+async function hydrateProducts(rows: any[], q?: Queryable): Promise<Product[]> {
+  if (rows.length === 0) return [];
+  const db = q ?? (await getDb());
+  const ids = rows.map((r) => Number(r.id));
+  const placeholders = ids.map(() => '?').join(',');
+  const colors = await db.all(
+    `SELECT id, product_id, color_name, color_hex, in_stock FROM product_colors WHERE product_id IN (${placeholders}) ORDER BY id ASC`,
+    ids
+  );
+  const images = await db.all(
+    `SELECT id, product_id, image_url, label, is_primary, sort_order, alt_text FROM product_images WHERE product_id IN (${placeholders}) ORDER BY sort_order ASC, id ASC`,
+    ids
+  );
+  const colorMap = new Map<number, ProductColor[]>();
+  for (const c of colors) {
+    const list = colorMap.get(Number(c.product_id)) ?? [];
+    list.push({
+      id: Number(c.id),
+      productId: Number(c.product_id),
+      colorName: c.color_name,
+      colorHex: c.color_hex,
+      inStock: Boolean(c.in_stock),
+    });
+    colorMap.set(Number(c.product_id), list);
+  }
+  const imageMap = new Map<number, ProductImage[]>();
+  for (const i of images) {
+    const list = imageMap.get(Number(i.product_id)) ?? [];
+    list.push({
+      id: Number(i.id),
+      productId: Number(i.product_id),
+      imageUrl: i.image_url,
+      label: i.label,
+      isPrimary: Boolean(i.is_primary),
+      sortOrder: Number(i.sort_order),
+      altText: i.alt_text,
+    });
+    imageMap.set(Number(i.product_id), list);
+  }
+  return rows.map((row) => mapProduct(row, colorMap.get(Number(row.id)) ?? [], imageMap.get(Number(row.id)) ?? []));
+}
 
+function mapProduct(row: any, colors: ProductColor[], images: ProductImage[]): Product {
   return {
-    id: row.id,
+    id: Number(row.id),
     name: row.name,
     slug: row.slug,
     sku: row.sku,
-    categoryId: row.category_id,
+    categoryId: row.category_id ?? 0,
     categoryName: row.category_name || undefined,
     collectionId: row.collection_id || null,
     collectionName: row.collection_name || null,
@@ -48,11 +87,12 @@ export function sanitizeProduct(row: any): Product {
     isBestseller: Boolean(row.is_bestseller),
     isFeatured: Boolean(row.is_featured),
     isActive: Boolean(row.is_active),
+    sortOrder: Number(row.sort_order || 0),
     stockQuantity: Number(row.stock_quantity),
     washingInstructions: row.washing_instructions,
     seoTitle: row.seo_title || undefined,
     seoDescription: row.seo_description || undefined,
-    ratingAvg: Number(row.rating_avg || 4.9),
+    ratingAvg: Number(row.rating_avg ?? 5),
     reviewCount: Number(row.review_count || 0),
     colors,
     images,
@@ -61,24 +101,18 @@ export function sanitizeProduct(row: any): Product {
   };
 }
 
-export function getProductByIdOrSlug(idOrSlug: string | number): Product | null {
-  const query = typeof idOrSlug === 'number' || !isNaN(Number(idOrSlug))
-    ? `SELECT p.*, c.name as category_name, col.name as collection_name
-       FROM products p
-       LEFT JOIN categories c ON c.id = p.category_id
-       LEFT JOIN collections col ON col.id = p.collection_id
-       WHERE p.id = ?`
-    : `SELECT p.*, c.name as category_name, col.name as collection_name
-       FROM products p
-       LEFT JOIN categories c ON c.id = p.category_id
-       LEFT JOIN collections col ON col.id = p.collection_id
-       WHERE p.slug = ?`;
-
-  const row = db.prepare(query).get(idOrSlug);
-  return row ? sanitizeProduct(row) : null;
+export async function getProductByIdOrSlug(idOrSlug: string | number, q?: Queryable): Promise<Product | null> {
+  const db = q ?? (await getDb());
+  const byId = typeof idOrSlug === 'number' || /^\d+$/.test(String(idOrSlug));
+  const row = await db.get(`${PRODUCT_SELECT} WHERE ${byId ? 'p.id' : 'p.slug'} = ?`, [
+    byId ? Number(idOrSlug) : String(idOrSlug),
+  ]);
+  if (!row) return null;
+  const [product] = await hydrateProducts([row], db);
+  return product;
 }
 
-export function getAllProducts(filters?: {
+export interface ProductFilters {
   categoryId?: number;
   categorySlug?: string;
   collectionSlug?: string;
@@ -95,145 +129,135 @@ export function getAllProducts(filters?: {
   limit?: number;
   offset?: number;
   includeInactive?: boolean;
-}) {
-  let sql = `
-    SELECT p.*, c.name as category_name, col.name as collection_name
-    FROM products p
-    LEFT JOIN categories c ON c.id = p.category_id
-    LEFT JOIN collections col ON col.id = p.collection_id
-    WHERE 1=1
-  `;
-  const params: any[] = [];
+}
 
-  if (!filters?.includeInactive) {
-    sql += ` AND p.is_active = 1`;
-  }
-  if (filters?.categoryId) {
-    sql += ` AND p.category_id = ?`;
+function buildProductWhere(filters: ProductFilters = {}) {
+  let where = ' WHERE 1=1';
+  const params: unknown[] = [];
+  if (!filters.includeInactive) where += ' AND p.is_active = 1';
+  if (filters.categoryId) {
+    where += ' AND p.category_id = ?';
     params.push(filters.categoryId);
   }
-  if (filters?.categorySlug && filters.categorySlug !== 'all') {
-    sql += ` AND c.slug = ?`;
+  if (filters.categorySlug && filters.categorySlug !== 'all') {
+    where += ' AND c.slug = ?';
     params.push(filters.categorySlug);
   }
-  if (filters?.collectionSlug) {
-    sql += ` AND col.slug = ?`;
+  if (filters.collectionSlug && filters.collectionSlug !== 'all') {
+    where += ' AND col.slug = ?';
     params.push(filters.collectionSlug);
   }
-  if (filters?.fabricType) {
-    sql += ` AND p.fabric_type = ?`;
+  if (filters.fabricType) {
+    where += ' AND p.fabric_type = ?';
     params.push(filters.fabricType);
   }
-  if (filters?.season) {
-    sql += ` AND (p.season = ? OR p.season = 'All Season')`;
+  if (filters.season) {
+    where += " AND (p.season = ? OR p.season = 'All Season')";
     params.push(filters.season);
   }
-  if (filters?.occasion) {
-    sql += ` AND p.occasion = ?`;
+  if (filters.occasion) {
+    where += ' AND p.occasion = ?';
     params.push(filters.occasion);
   }
-  if (filters?.isNewArrival) {
-    sql += ` AND p.is_new_arrival = 1`;
-  }
-  if (filters?.isBestseller) {
-    sql += ` AND p.is_bestseller = 1`;
-  }
-  if (filters?.isFeatured) {
-    sql += ` AND p.is_featured = 1`;
-  }
-  if (filters?.minPrice !== undefined) {
-    sql += ` AND p.price >= ?`;
+  if (filters.isNewArrival) where += ' AND p.is_new_arrival = 1';
+  if (filters.isBestseller) where += ' AND p.is_bestseller = 1';
+  if (filters.isFeatured) where += ' AND p.is_featured = 1';
+  if (filters.minPrice !== undefined && !Number.isNaN(filters.minPrice)) {
+    where += ' AND p.price >= ?';
     params.push(filters.minPrice);
   }
-  if (filters?.maxPrice !== undefined) {
-    sql += ` AND p.price <= ?`;
+  if (filters.maxPrice !== undefined && !Number.isNaN(filters.maxPrice)) {
+    where += ' AND p.price <= ?';
     params.push(filters.maxPrice);
   }
-  if (filters?.search && filters.search.trim()) {
-    const q = `%${filters.search.trim()}%`;
-    sql += ` AND (p.name LIKE ? OR p.sku LIKE ? OR p.fabric_type LIKE ? OR p.description LIKE ? OR c.name LIKE ?)`;
-    params.push(q, q, q, q, q);
+  if (filters.search?.trim()) {
+    const term = `%${filters.search.trim().toLowerCase()}%`;
+    where +=
+      ' AND (LOWER(p.name) LIKE ? OR LOWER(p.sku) LIKE ? OR LOWER(p.fabric_type) LIKE ? OR LOWER(p.description) LIKE ?)';
+    params.push(term, term, term, term);
   }
+  return { where, params };
+}
 
-  // Sorting
-  switch (filters?.sortBy) {
+export async function countProducts(filters: ProductFilters = {}): Promise<number> {
+  const db = await getDb();
+  const { where, params } = buildProductWhere(filters);
+  const row = await db.get<{ c: number }>(
+    `SELECT COUNT(*) AS c FROM products p
+     LEFT JOIN categories c ON c.id = p.category_id
+     LEFT JOIN collections col ON col.id = p.collection_id ${where}`,
+    params
+  );
+  return Number(row?.c || 0);
+}
+
+export async function getAllProducts(filters: ProductFilters = {}): Promise<Product[]> {
+  const db = await getDb();
+  const { where, params } = buildProductWhere(filters);
+  let sql = PRODUCT_SELECT + where;
+  switch (filters.sortBy) {
     case 'price_asc':
-      sql += ` ORDER BY p.price ASC`;
+      sql += ' ORDER BY p.price ASC, p.id DESC';
       break;
     case 'price_desc':
-      sql += ` ORDER BY p.price DESC`;
+      sql += ' ORDER BY p.price DESC, p.id DESC';
       break;
     case 'popularity':
     case 'bestseller':
-      sql += ` ORDER BY p.is_bestseller DESC, p.review_count DESC`;
+      sql += ' ORDER BY p.is_bestseller DESC, p.review_count DESC, p.id DESC';
       break;
     case 'newest':
+      sql += ' ORDER BY p.id DESC';
+      break;
+    case 'display':
     default:
-      sql += ` ORDER BY p.is_new_arrival DESC, p.id DESC`;
+      sql += ' ORDER BY p.sort_order ASC, p.id DESC';
       break;
   }
-
-  if (filters?.limit) {
-    sql += ` LIMIT ?`;
+  if (filters.limit) {
+    sql += ' LIMIT ?';
     params.push(filters.limit);
-    if (filters?.offset) {
-      sql += ` OFFSET ?`;
+    if (filters.offset) {
+      sql += ' OFFSET ?';
       params.push(filters.offset);
     }
   }
-
-  const rows = db.prepare(sql).all(...params);
-  return rows.map(sanitizeProduct);
+  const rows = await db.all(sql, params);
+  return hydrateProducts(rows, db);
 }
 
-export function getAllCategories(): Category[] {
-  const rows = db.prepare(`
-    SELECT c.*, (SELECT COUNT(*) FROM products WHERE category_id = c.id AND is_active = 1) as product_count
-    FROM categories c
-    WHERE c.is_active = 1
-    ORDER BY c.sort_order ASC, c.id ASC
-  `).all() as any[];
-
+export async function getAllCategories() {
+  const db = await getDb();
+  const rows = await db.all('SELECT * FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC');
   return rows.map((r) => ({
-    id: r.id,
+    id: Number(r.id),
     name: r.name,
     slug: r.slug,
     description: r.description,
     imageUrl: r.image_url,
     bannerUrl: r.banner_url,
-    sortOrder: r.sort_order,
+    sortOrder: Number(r.sort_order),
     isActive: Boolean(r.is_active),
-    productCount: Number(r.product_count || 0),
   }));
 }
 
-export function getAllCollections(): Collection[] {
-  const rows = db.prepare(`
-    SELECT col.*, (SELECT COUNT(*) FROM products WHERE collection_id = col.id AND is_active = 1) as product_count
-    FROM collections col
-    WHERE col.is_active = 1
-    ORDER BY col.sort_order ASC, col.id ASC
-  `).all() as any[];
-
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    slug: r.slug,
-    description: r.description,
-    imageUrl: r.image_url,
-    sortOrder: r.sort_order,
-    isActive: Boolean(r.is_active),
-    productCount: Number(r.product_count || 0),
-  }));
+export function parseJson<T>(value: unknown, fallback: T): T {
+  try {
+    const parsed = JSON.parse(String(value ?? ''));
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-export function getHomepageBanners(): HomepageBanner[] {
-  const rows = db.prepare(`SELECT * FROM homepage_banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC`).all() as any[];
-  return rows.map((r) => ({
-    id: r.id,
+export function mapBanner(r: any): HomepageBanner {
+  const features = parseJson<string[]>(r.features_json, DEFAULT_HERO_FEATURES);
+  return {
+    id: Number(r.id),
     eyebrow: r.eyebrow,
     heading: r.heading,
     subheading: r.subheading,
+    features: Array.isArray(features) ? features.map(String) : DEFAULT_HERO_FEATURES,
     buttonText1: r.button_text_1,
     buttonLink1: r.button_link_1,
     buttonText2: r.button_text_2,
@@ -242,125 +266,68 @@ export function getHomepageBanners(): HomepageBanner[] {
     mobileImageUrl: r.mobile_image_url,
     badgeText: r.badge_text,
     desktopPosition: r.desktop_position || '50% 50%',
-    mobilePosition: r.mobile_position || '50% 50%',
+    mobilePosition: r.mobile_position || '70% 50%',
     desktopZoom: Number(r.desktop_zoom ?? 1),
     mobileZoom: Number(r.mobile_zoom ?? 1),
-    overlayOpacity: Number(r.overlay_opacity ?? 35),
-    sortOrder: r.sort_order,
+    overlayOpacity: Number(r.overlay_opacity ?? 20),
+    isPrimary: Boolean(r.is_primary),
+    sortOrder: Number(r.sort_order),
     isActive: Boolean(r.is_active),
-  }));
-}
-
-export function getWebsiteSettings(): WebsiteSettings {
-  const row = db.prepare(`SELECT * FROM website_settings WHERE id = 1`).get() as any;
-  if (!row) {
-    return {
-      id: 1,
-      siteName: 'JUTT BROTHERS',
-      tagline: "Premium Men's Unstitched Fabric & Luxury Textile Collection",
-      phone: '+92 300 8472911',
-      whatsapp: '+92 300 8472911',
-      customerService: '+92 300 8472911',
-      email: 'concierge@juttbrothers.com',
-      address: 'JB Textile Flagship, M.M. Alam Road, Gulberg III, Lahore, Pakistan',
-      announcementText: 'Complimentary Nationwide Delivery on Orders Above Rs. 5,000 | New Eid & Summer Collections Available',
-      announcementEnabled: true,
-      freeDeliveryThreshold: 5000,
-      flatDeliveryCharge: 250,
-      bankDetails: {
-        bankName: 'Meezan Bank Limited',
-        accountTitle: 'JUTT BROTHERS TEXTILES (PVT) LTD',
-        accountNumber: '02840105928172',
-        iban: 'PK84MEZN0002840105928172',
-        branchCode: '0284',
-      },
-      returnPolicy: '7-day hassle-free return and exchange for uncut fabrics.',
-      shippingPolicy: 'Nationwide delivery via TCS / Leopards within 2-3 business days.',
-      privacyPolicy: 'Your privacy is protected with industry-standard encryption.',
-      termsConditions: 'Standard 4.5 meters unstitched cut.',
-      aboutStory: {
-        heroHeading: 'THE ART OF FINE FABRIC',
-        heroSubtitle: 'Craftsmanship, Heritage, and Uncompromising Purity in Every Yarn.',
-        content: 'Founded on a reverence for classical subcontinental menswear, JUTT BROTHERS curates the finest natural fibers across the globe.',
-        heritageYear: '1994',
-        values: [
-          { title: 'Artisanal Purity', description: 'Zero synthetic compromises.' },
-          { title: 'Standard 4.5m Cut', description: 'Generous yardage for full traditional suit.' },
-        ],
-      },
-      socialLinks: {
-        instagram: 'https://instagram.com',
-        facebook: 'https://facebook.com',
-        tiktok: 'https://tiktok.com',
-        youtube: 'https://youtube.com',
-      },
-    };
-  }
-
-  let bankDetails = {
-    bankName: 'Meezan Bank Limited',
-    accountTitle: 'JUTT BROTHERS TEXTILES (PVT) LTD',
-    accountNumber: '02840105928172',
-    iban: 'PK84MEZN0002840105928172',
-    branchCode: '0284',
-  };
-  try {
-    bankDetails = JSON.parse(row.bank_details_json);
-  } catch {}
-
-  let aboutStory = {
-    heroHeading: 'THE ART OF FINE FABRIC',
-    heroSubtitle: 'Craftsmanship, Heritage, and Uncompromising Purity in Every Yarn.',
-    content: 'Founded on a reverence for classical subcontinental menswear...',
-    heritageYear: '1994',
-    values: [],
-  };
-  try {
-    aboutStory = JSON.parse(row.about_story_json);
-  } catch {}
-
-  let socialLinks = { instagram: '', facebook: '', tiktok: '', youtube: '' };
-  try {
-    socialLinks = JSON.parse(row.social_links_json);
-  } catch {}
-
-  return {
-    id: row.id,
-    siteName: row.site_name,
-    tagline: row.tagline,
-    phone: row.phone,
-    whatsapp: row.whatsapp,
-    customerService: row.customer_service || row.whatsapp || '',
-    email: row.email,
-    address: row.address,
-    announcementText: row.announcement_text,
-    announcementEnabled: Boolean(row.announcement_enabled),
-    freeDeliveryThreshold: Number(row.free_delivery_threshold),
-    flatDeliveryCharge: Number(row.flat_delivery_charge),
-    bankDetails,
-    returnPolicy: row.return_policy,
-    shippingPolicy: row.shipping_policy,
-    privacyPolicy: row.privacy_policy,
-    termsConditions: row.terms_conditions,
-    aboutStory,
-    socialLinks,
   };
 }
 
-export function getOrderByIdOrNumber(idOrNumber: string | number): Order | null {
-  const query = typeof idOrNumber === 'number' || (!isNaN(Number(idOrNumber)) && !String(idOrNumber).startsWith('JB-'))
-    ? `SELECT * FROM orders WHERE id = ?`
-    : `SELECT * FROM orders WHERE order_number = ?`;
+/** Banners in display order: the primary banner first, then by sort order. */
+export async function getBanners(onlyActive: boolean): Promise<HomepageBanner[]> {
+  const db = await getDb();
+  const rows = await db.all(
+    `SELECT * FROM homepage_banners ${onlyActive ? 'WHERE is_active = 1' : ''}
+     ORDER BY sort_order ASC, id ASC`
+  );
+  return rows.map(mapBanner);
+}
 
-  const row = db.prepare(query).get(idOrNumber) as any;
-  if (!row) return null;
+const DEFAULT_BANK = { bankName: '', accountTitle: '', accountNumber: '', iban: '', branchCode: '' };
 
-  const items = db.prepare(`SELECT * FROM order_items WHERE order_id = ?`).all(row.id) as any[];
-
+export async function getWebsiteSettings(): Promise<WebsiteSettings> {
+  const db = await getDb();
+  const row = await db.get('SELECT * FROM website_settings WHERE id = 1');
+  const r = row ?? {};
   return {
-    id: row.id,
+    id: 1,
+    siteName: r.site_name || 'JUTT BROTHERS',
+    tagline: r.tagline || '',
+    phone: r.phone || '',
+    whatsapp: r.whatsapp || '',
+    customerService: r.customer_service || '',
+    email: r.email || '',
+    address: r.address || '',
+    businessHours: r.business_hours || '',
+    announcementText: r.announcement_text || '',
+    announcementEnabled: Boolean(r.announcement_enabled ?? 1),
+    freeDeliveryThreshold: Number(r.free_delivery_threshold ?? 5000),
+    flatDeliveryCharge: Number(r.flat_delivery_charge ?? 250),
+    bankDetails: { ...DEFAULT_BANK, ...parseJson(r.bank_details_json, {}) },
+    returnPolicy: r.return_policy || '',
+    shippingPolicy: r.shipping_policy || '',
+    privacyPolicy: r.privacy_policy || '',
+    termsConditions: r.terms_conditions || '',
+    aboutStory: {
+      heroHeading: '',
+      heroSubtitle: '',
+      content: '',
+      heritageYear: '',
+      values: [],
+      ...parseJson(r.about_story_json, {}),
+    },
+    socialLinks: { instagram: '', facebook: '', tiktok: '', youtube: '', ...parseJson(r.social_links_json, {}) },
+  };
+}
+
+function mapOrder(row: any, items: any[]): Order {
+  return {
+    id: Number(row.id),
     orderNumber: row.order_number,
-    userId: row.user_id,
+    userId: row.user_id ?? null,
     customerName: row.customer_name,
     customerEmail: row.customer_email,
     customerPhone: row.customer_phone,
@@ -383,8 +350,8 @@ export function getOrderByIdOrNumber(idOrNumber: string | number): Order | null 
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     items: items.map((it) => ({
-      id: it.id,
-      orderId: it.order_id,
+      id: Number(it.id),
+      orderId: Number(it.order_id),
       productId: it.product_id,
       productName: it.product_name,
       productSku: it.product_sku,
@@ -400,11 +367,41 @@ export function getOrderByIdOrNumber(idOrNumber: string | number): Order | null 
   };
 }
 
-export function getUserById(userId: number): UserAccount | null {
-  const row = db.prepare(`SELECT * FROM users WHERE id = ?`).get(userId) as any;
+/** Loads many orders with their items in two queries. */
+export async function hydrateOrders(rows: any[]): Promise<Order[]> {
+  if (rows.length === 0) return [];
+  const db = await getDb();
+  const ids = rows.map((r) => Number(r.id));
+  const items = await db.all(
+    `SELECT * FROM order_items WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY id ASC`,
+    ids
+  );
+  const byOrder = new Map<number, any[]>();
+  for (const it of items) {
+    const list = byOrder.get(Number(it.order_id)) ?? [];
+    list.push(it);
+    byOrder.set(Number(it.order_id), list);
+  }
+  return rows.map((r) => mapOrder(r, byOrder.get(Number(r.id)) ?? []));
+}
+
+export async function getOrderByIdOrNumber(idOrNumber: string | number): Promise<Order | null> {
+  const db = await getDb();
+  const byId = typeof idOrNumber === 'number' || /^\d+$/.test(String(idOrNumber));
+  const row = await db.get(`SELECT * FROM orders WHERE ${byId ? 'id' : 'order_number'} = ?`, [
+    byId ? Number(idOrNumber) : String(idOrNumber).toUpperCase(),
+  ]);
+  if (!row) return null;
+  const [order] = await hydrateOrders([row]);
+  return order;
+}
+
+export async function getUserById(userId: number): Promise<UserAccount | null> {
+  const db = await getDb();
+  const row = await db.get('SELECT * FROM users WHERE id = ?', [userId]);
   if (!row) return null;
   return {
-    id: row.id,
+    id: Number(row.id),
     name: row.name,
     email: row.email,
     phone: row.phone || '',
@@ -417,27 +414,31 @@ export function getUserById(userId: number): UserAccount | null {
   };
 }
 
-export function getApprovedReviews(limit = 10): Review[] {
-  const rows = db.prepare(`
-    SELECT r.*, p.name as product_name
-    FROM reviews r
-    LEFT JOIN products p ON p.id = r.product_id
-    WHERE r.status = 'approved'
-    ORDER BY r.is_featured DESC, r.id DESC
-    LIMIT ?
-  `).all(limit) as any[];
-
-  return rows.map((r) => ({
-    id: r.id,
-    productId: r.product_id,
-    productName: r.product_name,
+export function mapReview(r: any): Review {
+  return {
+    id: Number(r.id),
+    productId: r.product_id ?? null,
+    productName: r.product_name || undefined,
     userName: r.user_name,
-    userCity: r.user_city,
-    userEmail: r.user_email,
-    rating: r.rating,
+    userCity: r.user_city || '',
+    userEmail: r.user_email || '',
+    rating: Number(r.rating),
     reviewText: r.review_text,
     status: r.status,
     isFeatured: Boolean(r.is_featured),
     createdAt: r.created_at,
-  }));
+  };
+}
+
+/** Reviews the admin chose to show on the homepage. */
+export async function getHomepageReviews(limit = 12): Promise<Review[]> {
+  const db = await getDb();
+  const rows = await db.all(
+    `SELECT r.*, p.name AS product_name FROM reviews r
+     LEFT JOIN products p ON p.id = r.product_id
+     WHERE r.status = 'approved' AND r.is_featured = 1
+     ORDER BY r.created_at DESC, r.id DESC LIMIT ?`,
+    [limit]
+  );
+  return rows.map(mapReview);
 }

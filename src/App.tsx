@@ -27,7 +27,7 @@ import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 
 function JuttBrothersApp() {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin, loading: authLoading } = useAuth();
 
   // Internal client navigation state
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -43,33 +43,11 @@ function JuttBrothersApp() {
     return searchParams.get('orderNumber') || '';
   });
 
-  const [categoryFilter, setCategoryFilter] = useState<string>(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    return searchParams.get('category') || 'all';
-  });
-
-  const [collectionFilter, setCollectionFilter] = useState<string>(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    return searchParams.get('collection') || 'all';
-  });
-
   // Synchronize browser history and navigation
   const navigate = (path: string) => {
     // Parse query params or paths
     const [pathname, search] = path.split('?');
     const searchParams = new URLSearchParams(search || '');
-
-    if (searchParams.get('category')) {
-      setCategoryFilter(searchParams.get('category') || 'all');
-    } else {
-      setCategoryFilter('all');
-    }
-
-    if (searchParams.get('collection')) {
-      setCollectionFilter(searchParams.get('collection') || 'all');
-    } else {
-      setCollectionFilter('all');
-    }
 
     if (pathname.startsWith('/product/')) {
       setRouteParam(pathname.replace('/product/', ''));
@@ -88,8 +66,6 @@ function JuttBrothersApp() {
     const handlePopState = () => {
       const path = window.location.pathname;
       const searchParams = new URLSearchParams(window.location.search);
-      if (searchParams.get('category')) setCategoryFilter(searchParams.get('category') || 'all');
-      if (searchParams.get('collection')) setCollectionFilter(searchParams.get('collection') || 'all');
       if (path.startsWith('/product/')) setRouteParam(path.replace('/product/', ''));
       if (path === '/order-confirmation') setRouteParam(searchParams.get('orderNumber') || '');
       if (path === '/track-order') setRouteParam(searchParams.get('orderNumber') || '');
@@ -102,6 +78,13 @@ function JuttBrothersApp() {
 
   // Admin route check
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
+    if (authLoading) {
+      return (
+        <div className="min-h-screen bg-[#17263D] flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-[#B99A63] border-t-transparent rounded-full animate-spin" />
+        </div>
+      );
+    }
     if (isAdmin) {
       return <AdminLayout onNavigateHome={() => navigate('/')} />;
     }
@@ -122,13 +105,7 @@ function JuttBrothersApp() {
       <main className="flex-1">
         {currentPath === '/' && <HomePage onNavigate={navigate} />}
 
-        {currentPath === '/shop' && (
-          <ShopPage
-            onNavigate={navigate}
-            initialCategory={categoryFilter}
-            initialCollection={collectionFilter}
-          />
-        )}
+        {currentPath === '/shop' && <ShopPage key={window.location.search} onNavigate={navigate} />}
 
         {currentPath.startsWith('/product/') && (
           <ProductDetailPage productIdOrSlug={routeParam} onNavigate={navigate} />
@@ -146,9 +123,7 @@ function JuttBrothersApp() {
 
         {currentPath === '/account' && <AccountPage onNavigate={navigate} />}
 
-        {currentPath === '/wishlist' && (
-          <ShopPage onNavigate={navigate} initialCategory="all" />
-        )}
+        {currentPath === '/wishlist' && <ShopPage onNavigate={navigate} />}
 
         {currentPath === '/about' && <AboutPage onNavigate={navigate} />}
 
