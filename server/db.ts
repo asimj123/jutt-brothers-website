@@ -375,6 +375,7 @@ function schema(kind: 'sqlite' | 'postgres'): string {
       review_text TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'approved',
       is_featured INTEGER NOT NULL DEFAULT 0,
+      image_url TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT ${NOW}
     );
 
@@ -622,6 +623,19 @@ async function seedIfEmpty(db: Database) {
   });
 }
 
+/** Adds columns introduced after a database was first created. Safe to run on every start. */
+async function migrate(db: Database) {
+  const addColumn = async (table: string, column: string, definition: string) => {
+    if (db.kind === 'postgres') {
+      await db.exec(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${definition}`);
+      return;
+    }
+    const cols = await db.all<{ name: string }>(`PRAGMA table_info(${table})`);
+    if (!cols.some((c) => c.name === column)) await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  };
+  await addColumn('reviews', 'image_url', "TEXT NOT NULL DEFAULT ''");
+}
+
 // ---------------------------------------------------------------------------
 // Singleton
 // ---------------------------------------------------------------------------
@@ -638,6 +652,7 @@ export function getDb(): Promise<Database> {
       }
       const db = url ? await createPostgres(url) : await createSqlite();
       await db.exec(schema(db.kind));
+      await migrate(db);
       await seedIfEmpty(db);
       return db;
     })();

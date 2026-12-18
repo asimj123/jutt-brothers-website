@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Edit, Trash2, Home, Check, MessageSquare } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Edit, Trash2, Home, Check, MessageSquare, ImagePlus, RefreshCw, X } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { uploadImage } from '../../utils/image';
 import type { Product, Review } from '../../types/fabric';
 import { btn, inputCls, Field, Modal, PageHeader, Spinner, StarInput, Toggle, formatDateTime, useAdminUi } from './adminUi';
 
@@ -157,7 +158,12 @@ export function ReviewsPanel({ onChanged }: { onChanged?: () => void }) {
                   )}
                 </div>
               </div>
-              <p className="text-sm text-[#3A3A3A] mt-2 whitespace-pre-line line-clamp-5">{r.reviewText}</p>
+              <div className="flex gap-3 mt-2">
+                {r.imageUrl && (
+                  <img src={r.imageUrl} alt={`Photo from ${r.userName}`} className="w-20 h-20 rounded-lg object-cover border border-[#EEE9DF] shrink-0" loading="lazy" />
+                )}
+                <p className="text-sm text-[#3A3A3A] whitespace-pre-line line-clamp-5 min-w-0">{r.reviewText}</p>
+              </div>
               <div className="text-[11px] text-[#8A8275] mt-2">
                 {r.productName ? `${r.productName} · ` : ''}
                 {formatDateTime(r.createdAt)}
@@ -224,6 +230,7 @@ function ReviewEditor({
     productId: review?.productId ?? null,
     status: review?.status || ('approved' as Review['status']),
     isFeatured: review ? review.isFeatured : true,
+    imageUrl: review?.imageUrl || '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -274,6 +281,7 @@ function ReviewEditor({
         <Field label="Review *">
           <textarea value={form.reviewText} onChange={(e) => set({ reviewText: e.target.value })} rows={5} className={inputCls} maxLength={2000} />
         </Field>
+        <ReviewPhoto url={form.imageUrl} onChange={(imageUrl) => set({ imageUrl })} />
         <Field label="Product (optional)">
           <select
             value={form.productId ?? ''}
@@ -305,5 +313,68 @@ function ReviewEditor({
         {error && <p className="text-xs text-red-600">{error}</p>}
       </div>
     </Modal>
+  );
+}
+
+/** Optional customer photo for a review (e.g. the stitched suit or the parcel). */
+function ReviewPhoto({ url, onChange }: { url: string; onChange: (url: string) => void }) {
+  const { notify } = useAdminUi();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      onChange(await uploadImage(file, 1400));
+    } catch (err: any) {
+      notify(err?.message || 'Upload failed.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <span className="block text-xs font-semibold text-[#17263D] mb-1.5">Customer photo (optional)</span>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={busy}
+          className="w-24 h-24 rounded-lg bg-[#F1ECE3] border border-dashed border-[#CFC5B4] overflow-hidden shrink-0 flex items-center justify-center hover:border-[#B99A63]"
+          aria-label={url ? 'Replace photo' : 'Upload photo'}
+        >
+          {busy ? (
+            <Spinner className="w-6 h-6 text-[#B99A63]" />
+          ) : url ? (
+            <img src={url} alt="Review photo" className="w-full h-full object-cover" />
+          ) : (
+            <ImagePlus className="w-7 h-7 text-[#A0988A]" />
+          )}
+        </button>
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} className={`${btn.secondary} !py-2`}>
+            {url ? <RefreshCw className="w-4 h-4" /> : <ImagePlus className="w-4 h-4" />} {url ? 'Replace photo' : 'Upload photo'}
+          </button>
+          {url && (
+            <button type="button" onClick={() => onChange('')} disabled={busy} className={`${btn.secondary} !py-2`}>
+              <X className="w-4 h-4" /> Remove photo
+            </button>
+          )}
+        </div>
+      </div>
+      <span className="block text-[11px] text-[#8A8275] mt-1">A picture the customer sent, e.g. their stitched suit. JPG, PNG or WebP.</span>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+    </div>
   );
 }

@@ -426,6 +426,7 @@ export function mapReview(r: any): Review {
     reviewText: r.review_text,
     status: r.status,
     isFeatured: Boolean(r.is_featured),
+    imageUrl: r.image_url || '',
     createdAt: r.created_at,
   };
 }

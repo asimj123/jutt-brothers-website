@@ -224,6 +224,8 @@ export interface Review {
   reviewText: string;
   status: 'pending' | 'approved' | 'rejected';
   isFeatured: boolean;
+  /** Optional customer photo (e.g. the stitched suit). Empty when none. */
+  imageUrl: string;
   createdAt: string;
 }
 

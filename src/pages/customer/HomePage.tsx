@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, Star, CheckCircle2, Plus, Minus } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Star, CheckCircle2, Plus, Minus, X } from 'lucide-react';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { ProductCard } from '../../components/common/ProductCard';
 import { HeroBanner } from '../../components/home/HeroBanner';
@@ -12,6 +12,13 @@ interface HomePageProps {
 export function HomePage({ onNavigate }: HomePageProps) {
   const { banners, homeProducts, totalProducts, reviews, settings, loading } = useStorefront();
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
+  const [reviewPhoto, setReviewPhoto] = useState<{ url: string; name: string } | null>(null);
+  useEffect(() => {
+    if (!reviewPhoto) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setReviewPhoto(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [reviewPhoto]);
 
   const contactNumber = settings?.whatsapp || settings?.customerService || settings?.phone || '';
   const freeOver = formatPkr(settings?.freeDeliveryThreshold ?? 5000);
@@ -127,6 +134,22 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-[#EEE9DF] text-left flex flex-col justify-between"
                 >
                   <div className="space-y-3">
+                    {rev.imageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setReviewPhoto({ url: rev.imageUrl, name: rev.userName })}
+                        className="block w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#F1ECE3] -mt-1 mb-1"
+                        aria-label={`View photo from ${rev.userName}`}
+                      >
+                        <img
+                          src={rev.imageUrl}
+                          alt={`Photo shared by ${rev.userName}`}
+                          className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
+                    )}
                     <div className="flex items-center gap-1 text-[#B99A63]" aria-label={`${rev.rating} out of 5 stars`}>
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star key={i} className={`w-4 h-4 ${i < rev.rating ? 'fill-current' : 'opacity-30'}`} />
@@ -149,6 +172,31 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </div>
         </section>
+      )}
+
+      {reviewPhoto && (
+        <div
+          className="fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo from ${reviewPhoto.name}`}
+          onClick={() => setReviewPhoto(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setReviewPhoto(null)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25"
+            aria-label="Close photo"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={reviewPhoto.url}
+            alt={`Photo shared by ${reviewPhoto.name}`}
+            className="max-w-full max-h-[85vh] rounded-lg object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
       )}
 
       {/* 4. FAQs */}

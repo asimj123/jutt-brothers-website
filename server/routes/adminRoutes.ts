@@ -45,8 +45,9 @@ async function deleteUnusedMedia(q: Queryable, urls: string[]) {
       `SELECT 1 AS x FROM product_images WHERE image_url = ?
        UNION ALL SELECT 1 FROM homepage_banners WHERE desktop_image_url = ? OR mobile_image_url = ?
        UNION ALL SELECT 1 FROM order_items WHERE image_url = ?
+       UNION ALL SELECT 1 FROM reviews WHERE image_url = ?
        LIMIT 1`,
-      [url, url, url, url]
+      [url, url, url, url, url]
     );
     if (!ref) await q.run('DELETE FROM media WHERE id = ?', [Number(m[1])]);
   }
@@ -549,6 +550,7 @@ export function createAdminRouter(io: SocketIOServer) {
       status,
       // Only approved reviews can be shown on the homepage.
       isFeatured: status === 'approved' && Boolean(b.isFeatured) ? 1 : 0,
+      imageUrl: str(b.imageUrl, 2000),
     };
   };
 
@@ -566,9 +568,9 @@ export function createAdminRouter(io: SocketIOServer) {
       const r = readReview(req.body || {});
       const db = await getDb();
       await db.insert(
-        `INSERT INTO reviews (product_id, user_name, user_city, rating, review_text, status, is_featured, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [r.productId, r.userName, r.userCity, r.rating, r.reviewText, r.status, r.isFeatured, nowIso()]
+        `INSERT INTO reviews (product_id, user_name, user_city, rating, review_text, status, is_featured, image_url, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [r.productId, r.userName, r.userCity, r.rating, r.reviewText, r.status, r.isFeatured, r.imageUrl, nowIso()]
       );
       res.status(201).json({ success: true, reviews: await reviewRows() });
     })
@@ -578,13 +580,16 @@ export function createAdminRouter(io: SocketIOServer) {
     '/reviews/:id',
     wrap(async (req, res) => {
       const r = readReview(req.body || {});
+      const id = Number(req.params.id);
       const db = await getDb();
-      const result = await db.run(
-        `UPDATE reviews SET product_id = ?, user_name = ?, user_city = ?, rating = ?, review_text = ?, status = ?, is_featured = ?
+      const before = await db.get<{ image_url: string }>('SELECT image_url FROM reviews WHERE id = ?', [id]);
+      if (!before) throw badRequest('Review not found. It may have been deleted.', 404);
+      await db.run(
+        `UPDATE reviews SET product_id = ?, user_name = ?, user_city = ?, rating = ?, review_text = ?, status = ?, is_featured = ?, image_url = ?
          WHERE id = ?`,
-        [r.productId, r.userName, r.userCity, r.rating, r.reviewText, r.status, r.isFeatured, Number(req.params.id)]
+        [r.productId, r.userName, r.userCity, r.rating, r.reviewText, r.status, r.isFeatured, r.imageUrl, id]
       );
-      if (result.changes === 0) throw badRequest('Review not found. It may have been deleted.', 404);
+      if (before.image_url && before.image_url !== r.imageUrl) await deleteUnusedMedia(db, [before.image_url]);
       res.json({ success: true, reviews: await reviewRows() });
     })
   );
@@ -593,8 +598,11 @@ export function createAdminRouter(io: SocketIOServer) {
     '/reviews/:id',
     wrap(async (req, res) => {
       const db = await getDb();
-      const result = await db.run('DELETE FROM reviews WHERE id = ?', [Number(req.params.id)]);
+      const id = Number(req.params.id);
+      const before = await db.get<{ image_url: string }>('SELECT image_url FROM reviews WHERE id = ?', [id]);
+      const result = await db.run('DELETE FROM reviews WHERE id = ?', [id]);
       if (result.changes === 0) throw badRequest('Review not found. It may already have been deleted.', 404);
+      if (before?.image_url) await deleteUnusedMedia(db, [before.image_url]);
       res.json({ success: true, reviews: await reviewRows() });
     })
   );

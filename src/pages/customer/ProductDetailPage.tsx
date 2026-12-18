@@ -160,6 +160,7 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
           reviewText: reviewComment,
           status: 'approved',
           isFeatured: false,
+          imageUrl: '',
           createdAt: new Date().toISOString(),
         },
         ...prev,
@@ -555,6 +556,16 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
                         <span className="text-[10px] text-[#A0988A]">{rev.createdAt?.slice(0, 10)}</span>
                       </div>
                       <p className="text-xs text-[#252525] italic leading-relaxed">"{rev.reviewText}"</p>
+                      {rev.imageUrl && (
+                        <a href={rev.imageUrl} target="_blank" rel="noopener noreferrer" className="inline-block mt-2">
+                          <img
+                            src={rev.imageUrl}
+                            alt={`Photo shared by ${rev.userName}`}
+                            className="w-24 h-24 rounded-lg object-cover border border-[#EEE9DF]"
+                            loading="lazy"
+                          />
+                        </a>
+                      )}
                       <div className="text-[11px] font-semibold text-[#17263D]">
                         {rev.userName} <span className="text-[#A0988A] font-normal">• {rev.userCity || 'Lahore'}</span>
                       </div>
