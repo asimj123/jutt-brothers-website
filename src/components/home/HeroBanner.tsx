@@ -50,7 +50,6 @@ export function HeroSlide({
   const lastLine = lines.length > 1 ? lines.pop() : null;
   const features = (banner.features || []).filter(Boolean);
   const go = (link: string) => onNavigate?.(link || '/shop');
-  const md = preview ? '' : 'md:';
 
   return (
     <div className="hero-slide bg-[#0E1626]">
@@ -80,14 +79,14 @@ export function HeroSlide({
 
       <div
         className={`relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex ${
-          preview ? 'items-center' : `items-end pb-16 ${md}items-center ${md}pb-0`
+          preview ? 'items-center' : 'items-center pb-8 md:pb-16'
         }`}
       >
-        <div className={`w-full ${preview ? 'max-w-[54%]' : `${md}max-w-[52%] lg:max-w-[560px]`} text-left text-white`}>
+        <div className={`w-full ${preview ? 'max-w-[54%]' : 'max-w-[64%] sm:max-w-[60%] md:max-w-none lg:max-w-[560px]'} text-left text-white`}>
           {banner.eyebrow && (
             <div className="flex items-center gap-3">
               <span className="hero-gold-rule h-px w-8 sm:w-12 shrink-0" />
-              <span className="text-[10px] sm:text-xs font-sans uppercase font-semibold tracking-[0.3em] text-[#D9BC84]">
+              <span className="text-[9px] tracking-[0.2em] whitespace-nowrap md:whitespace-normal sm:text-xs sm:tracking-[0.3em] font-sans uppercase font-semibold text-[#D9BC84]">
                 {banner.eyebrow}
               </span>
             </div>
@@ -95,8 +94,8 @@ export function HeroSlide({
 
           {(lines.length > 0 || lastLine) && (
             <h1
-              className={`mt-3 sm:mt-5 font-serif font-normal leading-[1.02] text-white ${
-                preview ? 'text-4xl' : 'text-[2.6rem] sm:text-6xl lg:text-7xl'
+              className={`mt-4 sm:mt-5 font-serif font-normal leading-[1.02] text-white ${
+                preview ? 'text-4xl' : 'text-[2.3rem] whitespace-nowrap sm:text-6xl lg:text-7xl md:whitespace-normal'
               }`}
             >
               {lines.map((line, i) => (
@@ -110,8 +109,8 @@ export function HeroSlide({
 
           {banner.subheading && (
             <p
-              className={`mt-3 sm:mt-5 text-white/90 font-sans tracking-[0.08em] ${
-                preview ? 'text-sm' : 'text-sm sm:text-lg'
+              className={`mt-4 sm:mt-5 text-white/90 font-sans ${
+                preview ? 'text-sm tracking-[0.08em]' : 'text-[12.5px] tracking-normal whitespace-nowrap sm:text-lg sm:tracking-[0.08em] md:whitespace-normal'
               }`}
             >
               {banner.subheading}
@@ -120,8 +119,8 @@ export function HeroSlide({
 
           {features.length > 0 && (
             <ul
-              className={`mt-5 sm:mt-7 grid grid-cols-2 gap-x-4 gap-y-3 ${
-                preview ? 'grid-cols-4 max-w-full' : `${md}grid-cols-4 max-w-xl`
+              className={`grid grid-cols-2 ${
+                preview ? 'mt-5 gap-x-4 gap-y-3 grid-cols-4 max-w-full' : 'mt-7 gap-y-5 max-w-[15rem] md:gap-x-4 md:gap-y-3 md:grid-cols-4 md:max-w-xl'
               }`}
             >
               {features.map((label, i) => {
@@ -129,12 +128,16 @@ export function HeroSlide({
                 return (
                   <li
                     key={`${label}-${i}`}
-                    className={`flex items-center gap-2.5 ${preview ? 'flex-col text-center' : `${md}flex-col ${md}text-center`}`}
+                    className={`flex items-center ${
+                      preview
+                        ? 'gap-2.5 flex-col text-center'
+                        : 'flex-col text-center gap-2 px-2 even:border-l even:border-[#B99A63]/70 md:flex-row md:text-left md:gap-2.5 md:px-0 md:even:border-l-0'
+                    }`}
                   >
-                    <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-[#B99A63]/70 flex items-center justify-center shrink-0 bg-black/15">
-                      <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#D9BC84]" strokeWidth={1.5} />
+                    <span className="w-11 h-11 rounded-full border border-[#B99A63]/70 flex items-center justify-center shrink-0 bg-black/15">
+                      <Icon className="w-5 h-5 text-[#D9BC84]" strokeWidth={1.5} />
                     </span>
-                    <span className="text-[11px] sm:text-xs leading-tight text-white/90 tracking-wide">{label}</span>
+                    <span className="text-[12px] sm:text-xs leading-tight text-white/90 tracking-wide">{label}</span>
                   </li>
                 );
               })}
@@ -142,12 +145,14 @@ export function HeroSlide({
           )}
 
           {(banner.buttonText1 || banner.buttonText2) && (
-            <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               {banner.buttonText1 && (
                 <button
                   type="button"
                   onClick={() => go(banner.buttonLink1)}
-                  className="bg-[#B99A63] hover:bg-[#C9AC78] text-[#17263D] text-xs sm:text-sm uppercase tracking-[0.16em] py-3.5 px-7 sm:px-9 inline-flex items-center gap-2 transition-colors font-bold shadow-lg"
+                  className={`bg-[#B99A63] hover:bg-[#C9AC78] text-[#17263D] uppercase tracking-[0.16em] inline-flex items-center gap-2 whitespace-nowrap transition-colors font-bold shadow-lg ${
+                    preview ? 'text-xs py-3.5 px-7' : 'text-sm py-4 px-10 rounded-full md:rounded-none md:py-3.5 md:px-9'
+                  }`}
                 >
                   <span>{banner.buttonText1}</span>
                   <ArrowRight className="w-4 h-4" />
