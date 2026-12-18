@@ -130,7 +130,7 @@ export function BannersPanel({ onChanged }: { onChanged?: () => void }) {
         title="Hero Banners"
         description={
           activeCount > 1
-            ? `${activeCount} live banners slide automatically every 5 seconds. The primary banner shows first.`
+            ? `${activeCount} live banners slide automatically every 5 seconds. The primary banner shows first, and on phones its text stays fixed while the photos slide.`
             : 'With one live banner it shows as a static image. Add more to create a slider (changes every 5 seconds).'
         }
         actions={
@@ -174,8 +174,17 @@ export function BannersPanel({ onChanged }: { onChanged?: () => void }) {
               <div className="p-3 flex flex-wrap items-center gap-2 justify-between">
                 <div className="min-w-0">
                   <div className="font-semibold text-sm text-[#17263D] truncate">{b.heading.replace(/\n/g, ' ') || 'Untitled banner'}</div>
-                  <div className="text-xs text-[#8A8275]">Position {i + 1}</div>
+                  <div className="text-xs text-[#8A8275]">Position {i + 1}{b.isPrimary ? ' · shows first' : ''}</div>
                 </div>
+                {b.isPrimary ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8A6D3B] bg-[#B99A63]/15 rounded-md px-3 py-2">
+                    <Star className="w-3.5 h-3.5 fill-current" /> Primary banner
+                  </span>
+                ) : (
+                  <button onClick={() => setPrimary(b)} className={`${btn.secondary} !py-2 !px-3 !text-xs`}>
+                    <Star className="w-3.5 h-3.5" /> Set as primary
+                  </button>
+                )}
                 <div className="flex flex-wrap gap-1">
                   <button onClick={() => move(b.id, -1)} disabled={i === 0} className={btn.icon} aria-label="Move earlier" title="Move earlier">
                     <ArrowUp className="w-4 h-4" />
@@ -183,11 +192,6 @@ export function BannersPanel({ onChanged }: { onChanged?: () => void }) {
                   <button onClick={() => move(b.id, 1)} disabled={i === banners.length - 1} className={btn.icon} aria-label="Move later" title="Move later">
                     <ArrowDown className="w-4 h-4" />
                   </button>
-                  {!b.isPrimary && (
-                    <button onClick={() => setPrimary(b)} className={btn.icon} title="Set as primary" aria-label="Set as primary">
-                      <Star className="w-4 h-4" />
-                    </button>
-                  )}
                   <button onClick={() => toggleActive(b)} className={btn.icon} title={b.isActive ? 'Hide' : 'Show'} aria-label={b.isActive ? 'Hide banner' : 'Show banner'}>
                     {b.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>

@@ -53,6 +53,14 @@ async function deleteUnusedMedia(q: Queryable, urls: string[]) {
   }
 }
 
+/** The primary banner is always the first visible banner in the slider order. */
+async function syncPrimaryBanner(q: Queryable) {
+  const first =
+    (await q.get<{ id: number }>('SELECT id FROM homepage_banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 1')) ||
+    (await q.get<{ id: number }>('SELECT id FROM homepage_banners ORDER BY sort_order ASC, id ASC LIMIT 1'));
+  await q.run('UPDATE homepage_banners SET is_primary = CASE WHEN id = ? THEN 1 ELSE 0 END', [first?.id ?? -1]);
+}
+
 function slugify(text: string) {
   return (
     text
@@ -393,6 +401,7 @@ export function createAdminRouter(io: SocketIOServer) {
             Number(count?.c) === 0 ? 1 : 0, Number(max?.m ?? -1) + 1, b.isActive ? 1 : 0, nowIso(),
           ]
         );
+        await syncPrimaryBanner(q);
       });
       res.status(201).json({ success: true, banners: await getBanners(false) });
     })
@@ -418,6 +427,7 @@ export function createAdminRouter(io: SocketIOServer) {
           ]
         );
         await deleteUnusedMedia(q, [old.desktop_image_url, old.mobile_image_url]);
+        await syncPrimaryBanner(q);
       });
       res.json({ success: true, banners: await getBanners(false) });
     })
@@ -431,8 +441,11 @@ export function createAdminRouter(io: SocketIOServer) {
       await db.tx(async (q) => {
         const exists = await q.get('SELECT id FROM homepage_banners WHERE id = ?', [id]);
         if (!exists) throw badRequest('Banner not found.', 404);
-        await q.run('UPDATE homepage_banners SET is_primary = 0');
-        await q.run('UPDATE homepage_banners SET is_primary = 1, is_active = 1 WHERE id = ?', [id]);
+        // Primary = shown first: move it to position 1 and make sure it is visible.
+        const rest = await q.all<{ id: number }>('SELECT id FROM homepage_banners WHERE id <> ? ORDER BY sort_order ASC, id ASC', [id]);
+        await q.run('UPDATE homepage_banners SET sort_order = 0, is_active = 1 WHERE id = ?', [id]);
+        for (const [i, r] of rest.entries()) await q.run('UPDATE homepage_banners SET sort_order = ? WHERE id = ?', [i + 1, r.id]);
+        await syncPrimaryBanner(q);
       });
       res.json({ success: true, banners: await getBanners(false) });
     })
@@ -445,6 +458,7 @@ export function createAdminRouter(io: SocketIOServer) {
       const db = await getDb();
       await db.tx(async (q) => {
         for (const [i, id] of order.entries()) await q.run('UPDATE homepage_banners SET sort_order = ? WHERE id = ?', [i, id]);
+        await syncPrimaryBanner(q);
       });
       res.json({ success: true, banners: await getBanners(false) });
     })
@@ -459,10 +473,7 @@ export function createAdminRouter(io: SocketIOServer) {
         const old = await q.get('SELECT desktop_image_url, mobile_image_url, is_primary FROM homepage_banners WHERE id = ?', [id]);
         if (!old) throw badRequest('Banner not found. It may already have been deleted.', 404);
         await q.run('DELETE FROM homepage_banners WHERE id = ?', [id]);
-        if (Number(old.is_primary) === 1) {
-          const next = await q.get<{ id: number }>('SELECT id FROM homepage_banners ORDER BY sort_order ASC, id ASC LIMIT 1');
-          if (next) await q.run('UPDATE homepage_banners SET is_primary = 1 WHERE id = ?', [next.id]);
-        }
+        await syncPrimaryBanner(q);
         await deleteUnusedMedia(q, [old.desktop_image_url, old.mobile_image_url]);
       });
       res.json({ success: true, banners: await getBanners(false) });
