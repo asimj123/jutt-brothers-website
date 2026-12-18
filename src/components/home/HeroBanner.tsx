@@ -162,7 +162,7 @@ export function HeroSlide({
   eager?: boolean;
   /** Renders the desktop layout at any width (used in the admin preview). */
   preview?: boolean;
-  /** False when the slider shows one fixed text block on phones instead. */
+  /** False when the slider shows one fixed text block above all slides instead. */
   mobileText?: boolean;
 }) {
 
@@ -192,7 +192,7 @@ export function HeroSlide({
 
       {/* No overlay: the banner photo is shown exactly as uploaded. */}
 
-      <HeroText banner={banner} onNavigate={onNavigate} preview={preview} visibility={mobileText ? 'flex' : 'hidden md:flex'} />
+      <HeroText banner={banner} onNavigate={onNavigate} preview={preview} visibility={mobileText ? 'flex' : 'hidden'} />
     </div>
   );
 }
@@ -319,9 +319,9 @@ export function HeroBanner({ banners, loading, onNavigate }: HeroBannerProps) {
         );
       })}
 
-      {/* Phones: the text stays still while only the photos slide underneath. */}
+      {/* The text stays still on every screen size while only the photos slide underneath. */}
       {multi && (
-        <div className="absolute inset-0 z-[3] md:hidden pointer-events-none [&_button]:pointer-events-auto">
+        <div className="absolute inset-0 z-[3] pointer-events-none [&_button]:pointer-events-auto">
           <HeroText banner={list[0]} onNavigate={onNavigate} />
         </div>
       )}

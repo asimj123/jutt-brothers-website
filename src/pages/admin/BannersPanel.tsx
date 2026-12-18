@@ -130,7 +130,7 @@ export function BannersPanel({ onChanged }: { onChanged?: () => void }) {
         title="Hero Banners"
         description={
           activeCount > 1
-            ? `${activeCount} live banners slide automatically every 5 seconds. The primary banner shows first, and on phones its text stays fixed while the photos slide.`
+            ? `${activeCount} live banners slide automatically every 5 seconds. The primary banner shows first, and its text and buttons stay fixed while only the photos slide.`
             : 'With one live banner it shows as a static image. Add more to create a slider (changes every 5 seconds).'
         }
         actions={
