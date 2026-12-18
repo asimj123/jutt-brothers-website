@@ -22,6 +22,7 @@ import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { ProductCard } from '../../components/common/ProductCard';
+import { ReviewForm } from '../../components/common/ReviewForm';
 
 interface ProductDetailPageProps {
   productIdOrSlug: string;
@@ -46,13 +47,6 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [addedRecently, setAddedRecently] = useState(false);
 
-  // Review Form
-  const [reviewerName, setReviewerName] = useState('');
-  const [reviewerCity, setReviewerCity] = useState('');
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-  const [reviewSubmitting, setReviewSubmitting] = useState(false);
-  const [reviewSuccess, setReviewSuccess] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -130,48 +124,6 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
   const handleBuyNow = () => {
     addToCart(product, activeColor?.colorName, activeColor?.colorHex, quantity);
     onNavigate('/checkout');
-  };
-
-  const handleReviewSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewerName || !reviewComment) return;
-    setReviewSubmitting(true);
-    try {
-      await apiRequest('/api/storefront/reviews', {
-        method: 'POST',
-        body: JSON.stringify({
-          productId: product.id,
-          userName: reviewerName,
-          userCity: reviewerCity || 'Lahore',
-          rating: reviewRating,
-          reviewText: reviewComment,
-        }),
-      });
-      setReviewSuccess(true);
-      setReviews((prev) => [
-        {
-          id: Date.now(),
-          productId: product.id,
-          productName: product.name,
-          userName: reviewerName,
-          userCity: reviewerCity || 'Lahore',
-          userEmail: '',
-          rating: reviewRating,
-          reviewText: reviewComment,
-          status: 'approved',
-          isFeatured: false,
-          imageUrl: '',
-          createdAt: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
-      setReviewerName('');
-      setReviewComment('');
-    } catch {
-      // ignore
-    } finally {
-      setReviewSubmitting(false);
-    }
   };
 
   return (
@@ -577,69 +529,7 @@ export function ProductDetailPage({ productIdOrSlug, onNavigate }: ProductDetail
               {/* Submit Review Form */}
               <div className="p-6 bg-[#F8F5EF] rounded-xl border border-[#EEE9DF] space-y-4">
                 <h4 className="font-serif text-base font-bold text-[#17263D]">Write a Review</h4>
-                {reviewSuccess ? (
-                  <div className="p-4 bg-emerald-100 text-emerald-800 rounded-md text-xs flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-700" />
-                    <span>Thank you! Your fabric review has been posted.</span>
-                  </div>
-                ) : (
-                  <form onSubmit={handleReviewSubmit} className="space-y-3">
-                    <div>
-                      <label className="text-[11px] font-semibold text-[#17263D] block mb-1">Your Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={reviewerName}
-                        onChange={(e) => setReviewerName(e.target.value)}
-                        placeholder="e.g. Asim Jutt"
-                        className="w-full text-xs p-2.5 bg-white border border-[#EEE9DF] rounded-md focus:outline-none focus:border-[#B99A63]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-[#17263D] block mb-1">Your City</label>
-                      <input
-                        type="text"
-                        value={reviewerCity}
-                        onChange={(e) => setReviewerCity(e.target.value)}
-                        placeholder="e.g. Lahore / Islamabad"
-                        className="w-full text-xs p-2.5 bg-white border border-[#EEE9DF] rounded-md focus:outline-none focus:border-[#B99A63]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-[#17263D] block mb-1">Star Rating</label>
-                      <div className="flex items-center gap-1.5">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            type="button"
-                            key={star}
-                            onClick={() => setReviewRating(star)}
-                            className={`p-1 text-lg ${reviewRating >= star ? 'text-[#B99A63]' : 'text-[#CCC]'}`}
-                          >
-                            ★
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-[#17263D] block mb-1">Review Comments</label>
-                      <textarea
-                        required
-                        rows={3}
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="Describe the fabric touch, fall, and tailoring experience..."
-                        className="w-full text-xs p-2.5 bg-white border border-[#EEE9DF] rounded-md focus:outline-none focus:border-[#B99A63]"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={reviewSubmitting}
-                      className="btn-navy text-xs py-2.5 px-6 uppercase tracking-wider font-bold"
-                    >
-                      {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
-                    </button>
-                  </form>
-                )}
+                <ReviewForm productId={product.id} />
               </div>
             </div>
           </div>

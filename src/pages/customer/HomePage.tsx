@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Star, CheckCircle2, Plus, Minus, X } from 'lucide-react';
+import { ArrowRight, Star, CheckCircle2, Plus, Minus, X, PenLine } from 'lucide-react';
+import { ReviewForm } from '../../components/common/ReviewForm';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { ProductCard } from '../../components/common/ProductCard';
 import { HeroBanner } from '../../components/home/HeroBanner';
@@ -13,12 +14,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const { banners, homeProducts, totalProducts, reviews, settings, loading } = useStorefront();
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
   const [reviewPhoto, setReviewPhoto] = useState<{ url: string; name: string } | null>(null);
+  const [writingReview, setWritingReview] = useState(false);
   useEffect(() => {
-    if (!reviewPhoto) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setReviewPhoto(null);
+    if (!reviewPhoto && !writingReview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setReviewPhoto(null);
+      setWritingReview(false);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [reviewPhoto]);
+  }, [reviewPhoto, writingReview]);
 
   const contactNumber = settings?.whatsapp || settings?.customerService || settings?.phone || '';
   const freeOver = formatPkr(settings?.freeDeliveryThreshold ?? 5000);
@@ -117,23 +123,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 3. Customer reviews (chosen by the admin) */}
-      {reviews.length > 0 && (
-        <section className="bg-[#F8F5EF] mt-14 sm:mt-20 py-14 sm:py-20 border-y border-[#EEE9DF]" aria-labelledby="home-reviews-title">
+      {(
+        <section className="bg-[#F8F5EF] mt-14 sm:mt-20 py-10 md:py-20 border-y border-[#EEE9DF]" aria-labelledby="home-reviews-title">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-2">
+            <div className="text-center max-w-2xl mx-auto mb-6 md:mb-12 space-y-2">
               <span className="text-xs uppercase font-semibold tracking-[0.25em] text-[#B99A63]">Customer Reviews</span>
-              <h2 id="home-reviews-title" className="font-serif text-3xl sm:text-4xl font-bold text-[#17263D]">
+              <h2 id="home-reviews-title" className="font-serif text-2xl md:text-4xl font-bold text-[#17263D]">
                 Real Customers. Real Experiences.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {/* Phones: a swipeable row (swipe right to left), no auto-slide. Larger screens: the grid. */}
+            <div className="flex items-start md:items-stretch overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-2 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
               {reviews.slice(0, 6).map((rev) => (
                 <article
                   key={rev.id}
-                  className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-[#EEE9DF] text-left flex flex-col justify-between"
+                  className="shrink-0 w-[68%] sm:w-[45%] snap-start md:w-auto bg-white rounded-xl p-3.5 md:p-6 shadow-sm border border-[#EEE9DF] text-left flex flex-col justify-between"
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-2 md:space-y-3">
                     {rev.imageUrl && (
                       <button
                         type="button"
@@ -152,15 +159,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     )}
                     <div className="flex items-center gap-1 text-[#B99A63]" aria-label={`${rev.rating} out of 5 stars`}>
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className={`w-4 h-4 ${i < rev.rating ? 'fill-current' : 'opacity-30'}`} />
+                        <Star key={i} className={`w-3.5 h-3.5 md:w-4 md:h-4 ${i < rev.rating ? 'fill-current' : 'opacity-30'}`} />
                       ))}
                     </div>
-                    <p className="text-sm text-[#252525] leading-relaxed">“{rev.reviewText}”</p>
+                    <p className="text-[13px] md:text-sm text-[#252525] leading-relaxed line-clamp-5 md:line-clamp-none">“{rev.reviewText}”</p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-[#EEE9DF] flex items-center justify-between gap-3">
+                  <div className="pt-3 mt-3 md:pt-4 md:mt-4 border-t border-[#EEE9DF] flex items-center justify-between gap-2 md:gap-3">
                     <div className="min-w-0">
-                      <h3 className="font-serif text-base font-bold text-[#17263D] truncate">{rev.userName}</h3>
+                      <h3 className="font-serif text-sm md:text-base font-bold text-[#17263D] truncate">{rev.userName}</h3>
                       <span className="text-[11px] text-[#A0988A] block truncate">
                         {[rev.userCity, rev.productName].filter(Boolean).join(' • ') || 'Verified customer'}
                       </span>
@@ -170,8 +177,44 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </article>
               ))}
             </div>
+            {reviews.length === 0 && (
+              <p className="text-center text-sm text-[#736B5E]">Be the first to share your experience with JUTT BROTHERS.</p>
+            )}
+
+            <div className="mt-6 md:mt-10 text-center">
+              <button
+                type="button"
+                onClick={() => setWritingReview(true)}
+                className="btn-gold rounded-lg text-xs py-3 px-7 inline-flex items-center gap-2 font-bold uppercase tracking-wider shadow-sm"
+              >
+                <PenLine className="w-4 h-4" /> Write a Review
+              </button>
+            </div>
           </div>
         </section>
+      )}
+
+      {writingReview && (
+        <div
+          className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="write-review-title"
+          onClick={() => setWritingReview(false)}
+        >
+          <div
+            className="bg-[#F8F5EF] w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 id="write-review-title" className="font-serif text-xl font-bold text-[#17263D]">Write a Review</h2>
+              <button type="button" onClick={() => setWritingReview(false)} className="p-1.5 rounded-full hover:bg-black/5" aria-label="Close">
+                <X className="w-5 h-5 text-[#17263D]" />
+              </button>
+            </div>
+            <ReviewForm products={homeProducts.map((p) => ({ id: p.id, name: p.name }))} />
+          </div>
+        </div>
       )}
 
       {reviewPhoto && (
@@ -201,7 +244,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       {/* 4. FAQs */}
       <section
-        className={`max-w-4xl mx-auto px-4 sm:px-6 ${reviews.length > 0 ? 'mt-14 sm:mt-20' : 'mt-16 sm:mt-24'}`}
+        className={`max-w-4xl mx-auto px-4 sm:px-6 mt-14 sm:mt-20`}
         aria-labelledby="home-faq-title"
       >
         <div className="text-center mb-8 sm:mb-10 space-y-1.5">

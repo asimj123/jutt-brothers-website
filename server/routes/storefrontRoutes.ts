@@ -297,12 +297,30 @@ export function createStorefrontRouter(io: SocketIOServer) {
   router.post(
     '/reviews',
     wrap(async (req, res) => {
-      const { productId, userName, userCity, userEmail, rating, reviewText } = req.body || {};
+      const { productId, userName, userCity, userEmail, rating, reviewText, imageDataUrl } = req.body || {};
       if (!userName || !rating || !reviewText) throw userError('Please provide your name, rating, and review comments.');
+      // Optional customer photo, sent with the review (stored only if the review itself is saved).
+      let photo: { mime: string; buf: Buffer } | null = null;
+      if (imageDataUrl) {
+        const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(imageDataUrl));
+        if (!m) throw userError('Please attach a JPG, PNG or WebP photo.');
+        const buf = Buffer.from(m[2], 'base64');
+        if (buf.length === 0 || buf.length > 2.5 * 1024 * 1024) throw userError('The photo is too large. Please choose a smaller one.');
+        photo = { mime: m[1], buf };
+      }
       const db = await getDb();
-      const id = await db.insert(
-        `INSERT INTO reviews (product_id, user_name, user_city, user_email, rating, review_text, status, is_featured, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
+      let id = 0;
+      await db.tx(async (q) => {
+        let imageUrl = '';
+        if (photo) {
+          const mediaId = await q.insert('INSERT INTO media (mime, data, size_bytes, created_at) VALUES (?, ?, ?, ?)', [
+            photo.mime, photo.buf, photo.buf.length, nowIso(),
+          ]);
+          imageUrl = `/api/media/${mediaId}`;
+        }
+        id = await q.insert(
+        `INSERT INTO reviews (product_id, user_name, user_city, user_email, rating, review_text, image_url, status, is_featured, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
         [
           productId ? Number(productId) : null,
           String(userName).trim().slice(0, 80),
@@ -310,9 +328,11 @@ export function createStorefrontRouter(io: SocketIOServer) {
           String(userEmail || '').trim().slice(0, 160),
           Math.max(1, Math.min(5, Math.round(Number(rating)))),
           String(reviewText).trim().slice(0, 2000),
+          imageUrl,
           nowIso(),
         ]
-      );
+        );
+      });
       res.status(201).json({
         success: true,
         reviewId: id,
