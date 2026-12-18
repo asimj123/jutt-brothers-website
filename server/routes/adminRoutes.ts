@@ -28,6 +28,7 @@ function badRequest(message: string, statusCode = 400) {
 
 const ORDER_STATUSES = ['placed', 'confirmed', 'processing', 'dispatched', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
+// New orders are COD only; older values stay valid so past orders can still be edited.
 const PAYMENT_METHODS = ['cod', 'card', 'bank_transfer'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 

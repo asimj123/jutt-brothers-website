@@ -40,7 +40,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       },
       {
         q: 'Do you offer Cash on Delivery (COD)?',
-        a: 'Yes. Cash on Delivery is available across Pakistan — simply pay the rider when your parcel arrives. You can also pay by bank transfer.',
+        a: 'Yes. Cash on Delivery is available across Pakistan — simply pay the rider when your parcel arrives.',
       },
       {
         q: 'What is your exchange and return policy?',

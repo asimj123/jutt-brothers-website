@@ -156,7 +156,7 @@ export function createStorefrontRouter(io: SocketIOServer) {
         throw userError('Please complete all required shipping fields (Name, Phone, Address, City, Province)');
       }
       if (!Array.isArray(items) || items.length === 0) throw userError('Shopping cart is empty');
-      const method = ['cod', 'card', 'bank_transfer'].includes(paymentMethod) ? paymentMethod : 'cod';
+      const method = 'cod'; // Cash on Delivery is the only payment method.
 
       const settings = await getWebsiteSettings();
       const db = await getDb();

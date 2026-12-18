@@ -2,9 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   Truck,
-  CreditCard,
   Banknote,
-  Building,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
@@ -33,7 +31,8 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
   const [shippingProvince, setShippingProvince] = useState(user?.province || '');
   const [shippingPostalCode, setShippingPostalCode] = useState(user?.postalCode || '');
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'card' | 'bank_transfer'>('cod');
+  // Cash on Delivery is the only payment method.
+  const paymentMethod = 'cod' as const;
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -290,126 +289,18 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
             <div className="flex items-center gap-2 pb-3 border-b border-[#EEE9DF]">
               <Lock className="w-5 h-5 text-[#B99A63]" />
               <h2 className="font-serif text-lg font-bold text-[#17263D]">
-                2. Select Payment Method
+                2. Payment Method
               </h2>
             </div>
 
-            <div className="space-y-3">
-              {/* Option 1: Cash on Delivery */}
-              <label
-                onClick={() => setPaymentMethod('cod')}
-                className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === 'cod'
-                    ? 'border-[#B99A63] bg-[#F8F5EF] shadow-sm'
-                    : 'border-[#EEE9DF] hover:bg-[#F8F5EF]/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'cod'}
-                  onChange={() => setPaymentMethod('cod')}
-                  className="mt-1 accent-[#B99A63]"
-                />
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Banknote className="w-4 h-4 text-[#B99A63]" />
-                    <span className="font-serif text-sm font-bold text-[#17263D]">
-                      Cash on Delivery (COD)
-                    </span>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
-                      RECOMMENDED
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#736B5E]">
-                    Pay cash conveniently to the courier rider upon inspecting your parcel at your doorstep.
-                  </p>
-                </div>
-              </label>
-
-              {/* Option 2: Online Card */}
-              <label
-                onClick={() => setPaymentMethod('card')}
-                className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === 'card'
-                    ? 'border-[#B99A63] bg-[#F8F5EF] shadow-sm'
-                    : 'border-[#EEE9DF] hover:bg-[#F8F5EF]/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'card'}
-                  onChange={() => setPaymentMethod('card')}
-                  className="mt-1 accent-[#B99A63]"
-                />
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-[#B99A63]" />
-                    <span className="font-serif text-sm font-bold text-[#17263D]">
-                      Online Card Payment (Visa / Mastercard)
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#736B5E]">
-                    Secured 256-bit encrypted card checkout for local and international Pakistani bank cards.
-                  </p>
-                </div>
-              </label>
-
-              {/* Option 3: Bank Transfer / JazzCash */}
-              <label
-                onClick={() => setPaymentMethod('bank_transfer')}
-                className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === 'bank_transfer'
-                    ? 'border-[#B99A63] bg-[#F8F5EF] shadow-sm'
-                    : 'border-[#EEE9DF] hover:bg-[#F8F5EF]/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'bank_transfer'}
-                  onChange={() => setPaymentMethod('bank_transfer')}
-                  className="mt-1 accent-[#B99A63]"
-                />
-                <div className="space-y-1 w-full">
-                  <div className="flex items-center gap-2">
-                    <Building className="w-4 h-4 text-[#B99A63]" />
-                    <span className="font-serif text-sm font-bold text-[#17263D]">
-                      Direct Bank Transfer / Meezan Bank / JazzCash
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#736B5E]">
-                    Transfer funds directly to JUTT BROTHERS Official Corporate Account and send receipt via WhatsApp.
-                  </p>
-
-                  {paymentMethod === 'bank_transfer' && (
-                    <div className="mt-3 p-3 bg-white rounded-lg border border-[#EEE9DF] text-[11px] space-y-1">
-                      <div className="font-bold text-[#17263D]">
-                        {settings?.bankDetails?.bankName || 'Meezan Bank Limited'}
-                      </div>
-                      <div>
-                        Title:{' '}
-                        <strong>
-                          {settings?.bankDetails?.accountTitle || 'JUTT BROTHERS TEXTILES (PVT) LTD'}
-                        </strong>
-                      </div>
-                      <div>
-                        Account #:{' '}
-                        <code className="bg-[#F8F5EF] px-1 py-0.5 rounded">
-                          {settings?.bankDetails?.accountNumber || '02840105928172'}
-                        </code>
-                      </div>
-                      <div>
-                        IBAN:{' '}
-                        <code className="bg-[#F8F5EF] px-1 py-0.5 rounded">
-                          {settings?.bankDetails?.iban || 'PK84MEZN0002840105928172'}
-                        </code>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </label>
+            <div className="flex items-start gap-3 p-4 rounded-xl border border-[#B99A63] bg-[#F8F5EF] shadow-sm">
+              <Banknote className="w-5 h-5 text-[#B99A63] mt-0.5 shrink-0" />
+              <div className="space-y-1">
+                <span className="font-serif text-sm font-bold text-[#17263D] block">Cash on Delivery (COD)</span>
+                <p className="text-xs text-[#736B5E]">
+                  Pay cash conveniently to the courier rider upon inspecting your parcel at your doorstep.
+                </p>
+              </div>
             </div>
           </div>
         </div>

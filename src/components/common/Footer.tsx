@@ -228,14 +228,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
           <div className="mt-4 pt-4 border-t border-white/10">
             <span className="text-[10px] uppercase tracking-wider text-[#A0988A] block mb-2">
-              Accepted Payment Methods
+              Payment Method
             </span>
             <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#C8BCA8]">
               <span className="px-2 py-1 bg-white/10 rounded">Cash on Delivery</span>
-              <span className="px-2 py-1 bg-white/10 rounded">Bank Transfer</span>
-              {settings?.bankDetails?.bankName && (
-                <span className="px-2 py-1 bg-white/10 rounded">{settings.bankDetails.bankName}</span>
-              )}
             </div>
           </div>
         </div>

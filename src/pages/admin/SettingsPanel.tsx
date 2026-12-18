@@ -100,7 +100,7 @@ export function SettingsPanel({ onChanged }: { onChanged?: (s: WebsiteSettings) 
           </div>
         </Card>
 
-        <Card title="Bank details" description="Shown to customers who choose bank transfer at checkout.">
+        <Card title="Bank details" description="For your records only. Customers pay Cash on Delivery, so these are not shown at checkout.">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Bank name">
               <input value={form.bankDetails.bankName} onChange={(e) => setBank({ bankName: e.target.value })} className={inputCls} />
