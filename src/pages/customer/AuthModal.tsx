@@ -192,18 +192,6 @@ export function AuthModal({ onNavigate }: AuthModalProps) {
           </button>
         </form>
 
-        <div className="pt-2 border-t border-[#EEE9DF] text-center text-xs text-[#736B5E]">
-          Store owner or manager?{' '}
-          <button
-            onClick={() => {
-              setAuthModalOpen(false);
-              onNavigate('/admin');
-            }}
-            className="text-[#B99A63] font-semibold hover:underline"
-          >
-            Go to Admin Login Portal &rarr;
-          </button>
-        </div>
       </div>
     </div>
   );

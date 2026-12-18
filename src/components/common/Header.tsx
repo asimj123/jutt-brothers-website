@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Search, ShoppingBag, Menu, X, Lock, Phone } from 'lucide-react';
+import { Search, ShoppingBag, Menu, X, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useCart } from '../../contexts/CartContext';
-import { useAuth } from '../../contexts/AuthContext';
 
 interface HeaderProps {
   currentPath: string;
@@ -19,7 +18,6 @@ const NAV_LINKS = [
 export function Header({ currentPath, onNavigate }: HeaderProps) {
   const { settings, setIsSearchOpen } = useStorefront();
   const { itemCount, setIsCartOpen } = useCart();
-  const { isAdmin } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -42,7 +40,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
     onNavigate(path);
   };
 
-  const adminLabel = isAdmin ? 'Admin Panel' : 'Admin Login';
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -115,14 +112,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               )}
             </button>
 
-            <button
-              onClick={() => go('/admin')}
-              className="hidden lg:inline-flex items-center gap-1.5 ml-2 pl-4 border-l border-[#EEE9DF] text-xs uppercase tracking-wider text-[#736B5E] hover:text-[#17263D] transition-colors"
-              title="For store administrators only"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>{adminLabel}</span>
-            </button>
           </div>
         </div>
       </div>
@@ -178,13 +167,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                   </span>
                 </a>
               )}
-              <button
-                onClick={() => go('/admin')}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-xs uppercase tracking-wider text-[#736B5E] border border-[#EEE9DF] rounded-md hover:text-[#17263D]"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>{adminLabel}</span>
-              </button>
             </div>
           </div>
         </div>

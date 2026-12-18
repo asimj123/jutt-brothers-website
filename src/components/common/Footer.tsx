@@ -253,9 +253,6 @@ export function Footer({ onNavigate }: FooterProps) {
           <button onClick={() => onNavigate('/terms-conditions')} className="hover:text-white transition-colors">
             Terms of Service
           </button>
-          <button onClick={() => onNavigate('/admin')} className="hover:text-[#B99A63] transition-colors">
-            Admin Access
-          </button>
         </div>
       </div>
     </footer>
