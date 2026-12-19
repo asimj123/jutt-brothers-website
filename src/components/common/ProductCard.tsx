@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Heart, Eye, ShoppingBag, Check } from 'lucide-react';
+import { Heart, ShoppingBag, Check } from 'lucide-react';
 import type { Product } from '../../types/fabric';
 import { formatPkr, getProductBadge } from '../../utils/fabricEngine';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
-import { useStorefront } from '../../contexts/StorefrontContext';
 
 interface ProductCardProps {
   product: Product;
@@ -15,7 +14,6 @@ interface ProductCardProps {
 export function ProductCard({ product, onNavigate, layout = 'reference' }: ProductCardProps) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { setQuickViewProduct } = useStorefront();
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -40,11 +38,6 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
     setTimeout(() => setIsAddedRecently(false), 1600);
   };
 
-  const handleQuickView = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setQuickViewProduct(product);
-  };
-
   const handleWishlistClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     toggleWishlist(product.id);
@@ -61,7 +54,7 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
         className="group h-full bg-white rounded-xl border border-[#EEE9DF] hover:border-[#B99A63]/50 transition-all duration-300 hover:shadow-lg cursor-pointer flex flex-row overflow-hidden"
       >
         {/* Image */}
-        <div className="relative w-[42%] sm:w-1/2 shrink-0 aspect-[4/5] sm:aspect-square overflow-hidden bg-[#F1ECE3] self-stretch">
+        <div className="relative w-[48%] sm:w-1/2 shrink-0 aspect-[3/4] sm:aspect-square overflow-hidden bg-[#F1ECE3] self-stretch">
           <img
             src={currentDisplayImage}
             alt={product.name}
@@ -149,14 +142,6 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
               >
                 {isAddedRecently ? <Check className="w-4 h-4 shrink-0" /> : <ShoppingBag className="w-4 h-4 shrink-0 stroke-[1.5]" />}
                 <span className="truncate">{isAddedRecently ? 'Added' : 'Add to Cart'}</span>
-              </button>
-              <button
-                onClick={handleQuickView}
-                className="shrink-0 p-2 sm:p-2.5 border border-[#EEE9DF] rounded-md text-[#17263D] hover:bg-[#F8F5EF]"
-                title="Quick view"
-                aria-label="Quick view"
-              >
-                <Eye className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -265,14 +250,6 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
 
             <div className="flex items-center gap-2">
               <button
-                onClick={handleQuickView}
-                className="p-2 border border-[#EEE9DF] rounded-md text-[#17263D] hover:bg-[#F8F5EF]"
-                title="Quick View"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
-
-              <button
                 onClick={handleQuickAdd}
                 className="btn-navy text-xs py-2 px-4 flex items-center gap-1.5"
               >
@@ -331,21 +308,14 @@ export function ProductCard({ product, onNavigate, layout = 'reference' }: Produ
           )}
         </div>
 
-        {/* Quick View and Quick Add Floating Overlay on desktop hover */}
+        {/* Quick Add overlay on desktop hover */}
         <div className="absolute inset-x-3 bottom-3 hidden sm:flex items-center gap-2 translate-y-6 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-10">
           <button
-            onClick={handleQuickView}
-            className="flex-1 bg-white/95 text-[#17263D] hover:bg-[#17263D] hover:text-white text-xs font-semibold py-2 px-3 rounded-md backdrop-blur-sm transition-colors shadow-md flex items-center justify-center gap-1.5"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Quick View</span>
-          </button>
-          <button
             onClick={handleQuickAdd}
-            className="bg-[#B99A63] hover:bg-[#a68853] text-[#17263D] p-2 rounded-md shadow-md transition-colors"
-            title="Quick Add to Bag"
+            className="flex-1 bg-[#B99A63] hover:bg-[#a68853] text-[#17263D] text-xs font-semibold py-2 px-3 rounded-md shadow-md transition-colors flex items-center justify-center gap-1.5"
           >
             {isAddedRecently ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
+            <span>{isAddedRecently ? 'Added' : 'Add to Cart'}</span>
           </button>
         </div>
       </div>
